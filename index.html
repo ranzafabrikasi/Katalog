@@ -15,6 +15,7 @@
     --muted: #64748b;
     --border: #e2e8f0;
     --success: #059669;
+    --danger: #dc2626;
     --ig: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -48,13 +49,13 @@
   .form-group { text-align: left; margin-bottom: 14px; }
   .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--primary); }
   select, input, textarea {
-    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border);
-    font-size: 15px; background: #fff; color: var(--text); outline: none;
+    width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border);
+    font-size: 14px; background: #fff; color: var(--text); outline: none;
   }
   select:focus, input:focus, textarea:focus { border-color: var(--accent); }
   .btn-primary {
     width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--accent);
-    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px;
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px;
   }
   .btn-primary:hover { background: var(--accent-hover); }
 
@@ -92,10 +93,10 @@
   }
   .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  /* Ürün Kartları */
+  /* Ürün Kartları ve 2:3 Kaydırmalı Görsel Alanı */
   .grid {
     max-width: 1140px; margin: 0 auto; padding: 18px; display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;
   }
   .card {
     background: #fff; border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
@@ -103,19 +104,39 @@
   }
   .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.06); }
   .card-img {
-    width: 100%; height: 220px; background: #f1f5f9; position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
+    width: 100%; aspect-ratio: 2 / 3; background: #f1f5f9; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; user-select: none;
   }
-  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s; }
   .card-badge {
-    position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.82); color: #fff;
-    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+    position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.85); color: #fff;
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; z-index: 2;
   }
+  .discount-badge {
+    position: absolute; top: 10px; right: 10px; background: var(--danger); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; z-index: 2;
+  }
+  .slider-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+    border-radius: 50%; border: none; background: rgba(255,255,255,0.88); color: var(--primary);
+    font-size: 18px; font-weight: 800; cursor: pointer; z-index: 3;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .slider-arrow.prev { left: 8px; }
+  .slider-arrow.next { right: 8px; }
+  .slider-dots {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 5px; z-index: 3; background: rgba(15,23,42,0.45); padding: 4px 8px; border-radius: 99px;
+  }
+  .slider-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45); transition: all 0.2s;
+  }
+  .slider-dot.active { background: #fff; width: 16px; border-radius: 99px; }
+
   .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .card-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
-  .colors-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .color-tag { font-size: 11px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; }
+  .card-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
   .price-box { border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .old-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
   .price-val { font-size: 20px; font-weight: 800; color: var(--primary); }
   .price-sub { font-size: 11px; color: var(--success); font-weight: 600; }
   .btn-inspect {
@@ -123,68 +144,78 @@
     font-size: 13px; font-weight: 700; cursor: pointer;
   }
 
-  /* Instagram Reels & Müşteri Yorumları Bölümü */
+  /* Tek Linkli Instagram Reels Kartları */
   .extra-section { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
   .section-head {
     display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
   }
   .section-head h2 { font-size: 18px; font-weight: 800; color: var(--primary); }
   .reels-row {
-    display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin;
+    display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin;
   }
-  .reel-card {
-    min-width: 175px; max-width: 175px; height: 270px; border-radius: 16px; overflow: hidden;
-    position: relative; background: #0f172a; text-decoration: none; flex-shrink: 0;
-    border: 2px solid transparent; box-shadow: 0 6px 16px rgba(15,23,42,0.1);
+  .reel-link-card {
+    min-width: 165px; max-width: 165px; height: 220px; border-radius: 18px; padding: 16px;
+    background: var(--ig); color: #fff; text-decoration: none; flex-shrink: 0;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; box-shadow: 0 8px 20px rgba(220, 39, 67, 0.22); transition: transform 0.15s;
+    position: relative; overflow: hidden;
   }
-  .reel-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.2s; }
-  .reel-card:hover img { transform: scale(1.04); }
-  .reel-play {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.92);
-    color: #dc2743; display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 900; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  .reel-link-card:hover { transform: translateY(-3px); }
+  .reel-top-tag {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+    background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 99px;
   }
-  .reel-caption {
-    position: absolute; bottom: 0; left: 0; right: 0; padding: 24px 10px 10px;
-    background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff;
-    font-size: 12px; font-weight: 600; line-height: 1.3;
+  .reel-play-circle {
+    width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #dc2743;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
   }
+  .reel-cta { font-size: 13px; font-weight: 700; line-height: 1.3; }
+
+  /* Fotoğraflı Müşteri Yorumları */
   .reviews-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 8px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 8px;
   }
   .review-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
   }
-  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .review-photo {
+    width: 100%; height: 185px; object-fit: cover; cursor: zoom-in; background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-body { padding: 14px; }
+  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
   .review-author { font-weight: 700; font-size: 14px; color: var(--primary); }
   .review-city { font-size: 11px; background: #f1f5f9; padding: 2px 8px; border-radius: 99px; color: var(--muted); }
   .review-stars { color: #f59e0b; font-size: 13px; margin-bottom: 6px; letter-spacing: 1px; }
   .review-text { font-size: 13px; color: #334155; }
 
-  /* Modal (Ürün Detay & Admin) */
+  /* Modal (Ürün Detay & Admin & GitHub Galeri) */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 60;
+    position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60;
     display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-backdrop.open { display: flex; }
   .modal-box {
-    background: #fff; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
     border-radius: 20px; padding: 22px; position: relative;
   }
   .modal-close {
     position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%;
-    border: none; background: #f1f5f9; font-size: 18px; font-weight: 700; cursor: pointer;
+    border: none; background: #f1f5f9; font-size: 18px; font-weight: 700; cursor: pointer; z-index: 10;
   }
-  .gallery-main {
-    width: 100%; height: 260px; border-radius: 14px; object-fit: cover; background: #f1f5f9; margin-bottom: 10px;
+  /* Ürün Detay 2:3 Galeri Alanı */
+  .modal-slider-wrap {
+    position: relative; width: 100%; max-width: 340px; aspect-ratio: 2 / 3; margin: 0 auto 14px;
+    border-radius: 14px; overflow: hidden; background: #f1f5f9; user-select: none; touch-action: pan-y;
   }
-  .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
-  .thumb-btn {
-    padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff;
-    font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  .modal-slider-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slide-counter {
+    position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.75); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
   }
-  .thumb-btn.active { border-color: var(--accent); background: #fffbeb; color: #92400e; }
+
   .opt-section { margin: 16px 0; }
   .opt-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
   .mattress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -201,6 +232,28 @@
     padding: 14px; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700;
     font-size: 15px; text-decoration: none; margin-top: 16px; border: none; cursor: pointer;
   }
+
+  /* GitHub Galeri Seçici Grid (2:3 önizlemeli) */
+  .gh-gallery-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;
+    margin-top: 12px; max-height: 58vh; overflow-y: auto; padding: 4px;
+  }
+  .gh-photo-item {
+    border: 2px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer;
+    background: #f8fafc; transition: all 0.15s; position: relative;
+  }
+  .gh-photo-item.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25); }
+  .gh-photo-item img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; }
+  .gh-photo-name {
+    font-size: 11px; font-weight: 600; padding: 5px 6px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; color: var(--primary); background: #fff;
+  }
+  .gh-check {
+    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 900;
+    display: none; align-items: center; justify-content: center;
+  }
+  .gh-photo-item.selected .gh-check { display: flex; }
 
   /* Alt Bar & Telefon Önizleme Butonu */
   footer {
@@ -223,9 +276,12 @@
     border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; background: #f8fafc;
   }
   .admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
-  .btn-sm { padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .admin-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 600px) { .admin-grid-4 { grid-template-columns: 1fr 1fr; } }
+  .btn-sm { padding: 7px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-danger { background: #fee2e2; color: #b91c1c; }
   .btn-add { background: #dbeafe; color: #1d4ed8; }
+  .btn-gallery { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; display: inline-flex; align-items: center; gap: 6px; }
 </style>
 </head>
 <body>
@@ -236,7 +292,7 @@
     <div class="gate-card">
       <div class="gate-badge">29 İle Teslimat & Kurulum</div>
       <h1>Ranza Fabrikası Katalog</h1>
-      <p>Bölgenize özel teslimat ve kurulum dahil net fiyatları görmek için il ve ilçenizi seçin.</p>
+      <p>Bölgenize özel net fiyatları ve kampanyaları görmek için il ve ilçenizi seçin.</p>
       <div class="form-group">
         <label>İl Seçiniz</label>
         <select id="gate-city" onchange="populateDistricts('gate-city', 'gate-district')">
@@ -271,7 +327,7 @@
 
     <main class="grid" id="product-grid"></main>
 
-    <!-- INSTAGRAM VİDEOLARI BÖLÜMÜ -->
+    <!-- TEK LİNKLİ INSTAGRAM VİDEOLARI BÖLÜMÜ -->
     <section class="extra-section" id="reels-section">
       <div class="section-head">
         <h2>Instagram Ürün & Kurulum Videolarımız</h2>
@@ -280,10 +336,10 @@
       <div class="reels-row" id="reels-container"></div>
     </section>
 
-    <!-- MÜŞTERİ YORUMLARI BÖLÜMÜ -->
+    <!-- FOTOĞRAFLI MÜŞTERİ YORUMLARI BÖLÜMÜ -->
     <section class="extra-section" id="reviews-section" style="margin-top:26px;">
       <div class="section-head">
-        <h2>Müşteri Yorumları & Memnuniyet</h2>
+        <h2>Müşteri Yorumları & Kurulum Fotoğrafları</h2>
       </div>
       <div class="reviews-grid" id="reviews-container"></div>
     </section>
@@ -298,15 +354,29 @@
 <!-- Telefon Önizleme Butonu -->
 <button class="floating-mobile-btn" id="mobile-toggle-btn" onclick="toggleMobilePreview()">📱 Telefon Görünümü</button>
 
-<!-- ÜRÜN DETAY PENCERESİ (İL DEĞİŞTİRME YOK) -->
+<!-- ÜRÜN DETAY PENCERESİ (2:3 KAYDIRMALI GALERİ + 4 BÖLGELİ MALZEME KALİTESİ + YATAK SEÇİMİ) -->
 <div class="modal-backdrop" id="product-modal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('product-modal')">×</button>
-    <img id="m-img" class="gallery-main" src="" alt="Ürün Görseli">
-    <div class="gallery-thumbs" id="m-colors"></div>
+
+    <div class="modal-slider-wrap" id="modal-slider">
+      <span class="slide-counter" id="m-slide-counter">1 / 1</span>
+      <img id="m-img" src="" alt="Ürün Görseli">
+      <button class="slider-arrow prev" id="m-prev-btn" onclick="changeModalSlide(-1)">‹</button>
+      <button class="slider-arrow next" id="m-next-btn" onclick="changeModalSlide(1)">›</button>
+      <div class="slider-dots" id="m-dots"></div>
+    </div>
+
     <h2 id="m-title" style="font-size:20px; margin-bottom:4px;"></h2>
     <div id="m-delivery-note" style="font-size:13px; color:var(--success); font-weight:600; margin-bottom:12px;"></div>
 
+    <!-- 4 Bölgeye Göre Farklı Fiyatlı Malzeme Kalitesi Seçimi -->
+    <div class="opt-section" id="m-material-section">
+      <div class="opt-title">Malzeme Kalitesi Seçimi:</div>
+      <div class="mattress-grid" id="m-material-options"></div>
+    </div>
+
+    <!-- Yatak Seçeneği -->
     <div class="opt-section" id="m-mattress-section">
       <div class="opt-title">Yatak Seçeneği Ekleyin:</div>
       <div class="mattress-grid" id="m-mattress-options"></div>
@@ -319,11 +389,43 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
       <div>
-        <div style="font-size:12px; color:var(--muted);">Toplam Net Fiyat</div>
-        <div id="m-total-price" style="font-size:24px; font-weight:800; color:var(--primary);"></div>
+        <div id="m-discount-info" style="font-size:12px; color:var(--danger); font-weight:700;"></div>
+        <div style="display:flex; align-items:baseline; gap:8px;">
+          <span id="m-old-price" class="old-price"></span>
+          <span id="m-total-price" style="font-size:24px; font-weight:800; color:var(--primary);"></span>
+        </div>
       </div>
       <button class="btn-wa" style="width:auto; margin:0; padding:12px 20px;" onclick="orderWhatsApp()">WhatsApp Sipariş</button>
     </div>
+  </div>
+</div>
+
+<!-- GITHUB GALERİ SEÇİCİ PENCERESİ (gorseller/ KLASÖRÜNÜ CANLI ÇEKER) -->
+<div class="modal-backdrop" id="gh-gallery-modal" style="z-index:80;">
+  <div class="modal-box" style="max-width:680px;">
+    <button class="modal-close" onclick="closeModal('gh-gallery-modal')">×</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-right:36px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="font-size:18px;">GitHub Galeri (gorseller/ Klasörü)</h3>
+        <p style="font-size:12px; color:var(--muted);">GitHub'a yüklediğiniz fotoğraflara tıklayıp seçin.</p>
+      </div>
+      <button class="btn-sm btn-add" onclick="loadGitHubGallery(true)">🔄 Listeyi Yenile</button>
+    </div>
+
+    <div id="gh-gallery-status" style="margin-top:12px; font-size:13px; color:var(--muted);"></div>
+    <div class="gh-gallery-grid" id="gh-gallery-grid"></div>
+
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn-primary" onclick="confirmGitHubGallerySelection()">Seçilen Fotoğrafları Ekle</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOTOĞRAF BÜYÜTME PENCERESİ -->
+<div class="modal-backdrop" id="photo-modal" onclick="closeModal('photo-modal')">
+  <div class="modal-box" style="max-width:640px; padding:10px; background:#0f172a;">
+    <button class="modal-close" onclick="closeModal('photo-modal')">×</button>
+    <img id="zoomed-photo" src="" style="width:100%; border-radius:12px; display:block;">
   </div>
 </div>
 
@@ -340,12 +442,12 @@
 
 <!-- ADMİN PANELİ PENCERESİ -->
 <div class="modal-backdrop" id="admin-modal">
-  <div class="modal-box" style="max-width:680px;">
+  <div class="modal-box" style="max-width:760px;">
     <button class="modal-close" onclick="closeModal('admin-modal')">×</button>
-    <h2 style="font-size:19px; margin-bottom:14px;">Katalog & İçerik Yönetimi</h2>
+    <h2 style="font-size:19px; margin-bottom:14px;">Katalog, 4 Bölge Fiyat & Galeri Yönetimi</h2>
 
     <div class="admin-item" style="background:#fffbeb; border-color:#fde68a;">
-      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Genel Ayarlar, Instagram & Şifre</div>
+      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Genel Ayarlar, GitHub Depo & Şifre</div>
       <div class="admin-row">
         <div>
           <label style="font-size:12px;">WhatsApp Numarası (905...)</label>
@@ -356,68 +458,88 @@
           <input type="text" id="cfg-pass">
         </div>
       </div>
-      <div>
-        <label style="font-size:12px;">Instagram Profil Linki (https://instagram.com/...)</label>
-        <input type="text" id="cfg-ig">
+      <div class="admin-row">
+        <div>
+          <label style="font-size:12px;">Instagram Profil Linki</label>
+          <input type="text" id="cfg-ig">
+        </div>
+        <div>
+          <label style="font-size:12px;">GitHub Depo (kullanici/depo)</label>
+          <input type="text" id="cfg-gh-repo" placeholder="ranzafabrikasi/Katalog">
+        </div>
       </div>
     </div>
 
-    <div class="admin-item">
-      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Instagram Videoları / Reels Linkleri</div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Video Başlığı | Kapak Resmi Linki | Instagram Video Linki</b></div>
-      <textarea rows="4" id="cfg-reels"></textarea>
+    <div class="admin-item" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">4 Bölgeye Göre İndirim Tutarları (TL)</div>
+      <div id="admin-region-discounts"></div>
     </div>
 
     <div class="admin-item">
-      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Müşteri Yorumları</div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Müşteri Adı | Şehir | Yorum Metni</b></div>
+      <div style="font-weight:700; font-size:13px; margin-bottom:4px;">Instagram Videoları (Sadece Video Linkini Yapıştırın)</div>
+      <textarea rows="3" id="cfg-reels" placeholder="https://www.instagram.com/reel/..."></textarea>
+    </div>
+
+    <div class="admin-item">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+        <span style="font-weight:700; font-size:13px;">Fotoğraflı Müşteri Yorumları</span>
+        <button type="button" class="btn-sm btn-gallery" onclick="openGitHubGallery('review')">🖼️ GitHub Galerisinden Foto Seç</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Müşteri Adı | Şehir | Yorum Metni | gorseller/dosya.jpg</b></div>
       <textarea rows="4" id="cfg-reviews"></textarea>
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
-      <strong style="font-size:15px;">Ürün Listesi</strong>
+      <strong style="font-size:15px;">Ürün Listesi (4 Bölge Fiyat, Malzeme Kalitesi & Galeri)</strong>
       <button class="btn-sm btn-add" onclick="addNewProduct()">+ Yeni Ürün Ekle</button>
     </div>
     <div id="admin-products-list"></div>
 
     <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
       <button class="btn-primary" style="flex:1;" onclick="saveAdminChanges()">Kaydet & Uygula</button>
-      <button class="btn-primary" style="flex:1; background:var(--primary);" onclick="exportFullHTML()">Güncel HTML Kodunu Kopyala</button>
+      <button class="btn-primary" style="flex:1; background:var(--primary);" onclick="exportAndOpenGitHub()">Kodu Kopyala & GitHub'ı Aç</button>
     </div>
   </div>
 </div>
 
 <script>
+const REGION_NAMES = {
+  1: "1. İstanbul Bölgesi",
+  2: "2. Yakın Bölge",
+  3: "3. Şehir Dışı",
+  4: "4. Uzak Bölge"
+};
+
 const CITIES_DATA = {
-  "İstanbul": { fee: 0, districts: ["Tüm İlçeler (Avrupa & Anadolu)"] },
-  "Kocaeli": { fee: 0, districts: ["İzmit", "Gebze", "Darıca", "Çayırova", "Dilovası", "Körfez", "Derince", "Gölcük", "Başiskele", "Kartepe", "Kandıra", "Karamürsel"] },
-  "Sakarya": { fee: 0, districts: ["Adapazarı", "Serdivan", "Erenler", "Arifiye", "Sapanca", "Hendek", "Akyazı", "Karasu", "Diğer İlçeler"] },
-  "Tekirdağ": { fee: 0, districts: ["Süleymanpaşa", "Çorlu", "Çerkezköy", "Kapaklı", "Ergene", "Malkara", "Saray", "Diğer İlçeler"] },
-  "Bursa": { fee: 500, districts: ["Nilüfer", "Osmangazi", "Yıldırım", "İnegöl", "Gemlik", "Mudanya", "Mustafakemalpaşa", "Diğer İlçeler"] },
-  "Yalova": { fee: 500, districts: ["Merkez", "Çiftlikköy", "Çınarcık", "Altınova", "Armutlu", "Termal"] },
-  "Edirne": { fee: 750, districts: ["Merkez", "Keşan", "Uzunköprü", "İpsala", "Havsa", "Diğer İlçeler"] },
-  "Kırklareli": { fee: 750, districts: ["Merkez", "Lüleburgaz", "Babaeski", "Vize", "Pınarhisar", "Diğer İlçeler"] },
-  "Bolu": { fee: 750, districts: ["Merkez", "Gerede", "Mengen", "Mudurnu", "Göynük", "Diğer İlçeler"] },
-  "Düzce": { fee: 600, districts: ["Merkez", "Akçakoca", "Kaynaşlı", "Çilimli", "Gölyaka", "Diğer İlçeler"] },
-  "Bilecik": { fee: 750, districts: ["Merkez", "Bozüyük", "Osmaneli", "Söğüt", "Pazaryeri", "Diğer İlçeler"] },
-  "Eskişehir": { fee: 900, districts: ["Odunpazarı", "Tepebaşı", "Sivrihisar", "Çifteler", "Diğer İlçeler"] },
-  "Ankara": { fee: 1000, districts: ["Çankaya", "Keçiören", "Yenimahalle", "Mamak", "Etimesgut", "Sincan", "Altındağ", "Pursaklar", "Gölbaşı", "Polatlı", "Diğer İlçeler"] },
-  "Kırıkkale": { fee: 1200, districts: ["Merkez", "Yahşihan", "Keskin", "Delice", "Diğer İlçeler"] },
-  "Kırşehir": { fee: 1300, districts: ["Merkez", "Kaman", "Mucur", "Çiçekdağı", "Diğer İlçeler"] },
-  "Nevşehir": { fee: 1400, districts: ["Merkez", "Ürgüp", "Avanos", "Gülşehir", "Derinkuyu", "Diğer İlçeler"] },
-  "Kayseri": { fee: 1500, districts: ["Melikgazi", "Kocasinan", "Talas", "Develi", "İncesu", "Diğer İlçeler"] },
-  "Aksaray": { fee: 1400, districts: ["Merkez", "Ortaköy", "Eskil", "Gülağaç", "Diğer İlçeler"] },
-  "Konya": { fee: 1400, districts: ["Selçuklu", "Meram", "Karatay", "Ereğli", "Akşehir", "Beyşehir", "Seydişehir", "Diğer İlçeler"] },
-  "Afyonkarahisar": { fee: 1200, districts: ["Merkez", "Sandıklı", "Dinar", "Bolvadin", "Emirdağ", "Diğer İlçeler"] },
-  "Kütahya": { fee: 1000, districts: ["Merkez", "Tavşanlı", "Simav", "Gediz", "Emet", "Diğer İlçeler"] },
-  "Denizli": { fee: 1300, districts: ["Pamukkale", "Merkezefendi", "Çivril", "Acıpayam", "Tavas", "Diğer İlçeler"] },
-  "Isparta": { fee: 1400, districts: ["Merkez", "Yalvaç", "Eğirdir", "Şarkikaraağaç", "Diğer İlçeler"] },
-  "Burdur": { fee: 1400, districts: ["Merkez", "Bucak", "Gölhisar", "Yeşilova", "Diğer İlçeler"] },
-  "Antalya": { fee: 1500, districts: ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya", "Manavgat", "Serik", "Döşemealtı", "Kumluca", "Diğer İlçeler"] },
-  "Muğla": { fee: 1500, districts: ["Menteşe", "Bodrum", "Fethiye", "Marmaris", "Milas", "Ortaca", "Dalaman", "Datça", "Diğer İlçeler"] },
-  "Aydın": { fee: 1300, districts: ["Efeler", "Nazilli", "Kuşadası", "Söke", "Didim", "Çine", "Diğer İlçeler"] },
-  "İzmir": { fee: 1200, districts: ["Konak", "Karşıyaka", "Bornova", "Buca", "Bayraklı", "Çiğli", "Gaziemir", "Torbalı", "Menemen", "Urla", "Çeşme", "Diğer İlçeler"] },
-  "Manisa": { fee: 1200, districts: ["Yunusemre", "Şehzadeler", "Akhisar", "Turgutlu", "Salihli", "Soma", "Alaşehir", "Diğer İlçeler"] }
+  "İstanbul": { region: 1, districts: ["Tüm İlçeler (Avrupa & Anadolu)"] },
+  "Kocaeli": { region: 2, districts: ["İzmit", "Gebze", "Darıca", "Çayırova", "Dilovası", "Körfez", "Derince", "Gölcük", "Başiskele", "Kartepe", "Kandıra", "Karamürsel"] },
+  "Sakarya": { region: 2, districts: ["Adapazarı", "Serdivan", "Erenler", "Arifiye", "Sapanca", "Hendek", "Akyazı", "Karasu", "Diğer İlçeler"] },
+  "Tekirdağ": { region: 2, districts: ["Süleymanpaşa", "Çorlu", "Çerkezköy", "Kapaklı", "Ergene", "Malkara", "Saray", "Diğer İlçeler"] },
+  "Bursa": { region: 2, districts: ["Nilüfer", "Osmangazi", "Yıldırım", "İnegöl", "Gemlik", "Mudanya", "Mustafakemalpaşa", "Diğer İlçeler"] },
+  "Yalova": { region: 2, districts: ["Merkez", "Çiftlikköy", "Çınarcık", "Altınova", "Armutlu", "Termal"] },
+  "Düzce": { region: 2, districts: ["Merkez", "Akçakoca", "Kaynaşlı", "Çilimli", "Gölyaka", "Diğer İlçeler"] },
+  "Bilecik": { region: 2, districts: ["Merkez", "Bozüyük", "Osmaneli", "Söğüt", "Pazaryeri", "Diğer İlçeler"] },
+  "Edirne": { region: 3, districts: ["Merkez", "Keşan", "Uzunköprü", "İpsala", "Havsa", "Diğer İlçeler"] },
+  "Kırklareli": { region: 3, districts: ["Merkez", "Lüleburgaz", "Babaeski", "Vize", "Pınarhisar", "Diğer İlçeler"] },
+  "Bolu": { region: 3, districts: ["Merkez", "Gerede", "Mengen", "Mudurnu", "Göynük", "Diğer İlçeler"] },
+  "Eskişehir": { region: 3, districts: ["Odunpazarı", "Tepebaşı", "Sivrihisar", "Çifteler", "Diğer İlçeler"] },
+  "Ankara": { region: 3, districts: ["Çankaya", "Keçiören", "Yenimahalle", "Mamak", "Etimesgut", "Sincan", "Altındağ", "Pursaklar", "Gölbaşı", "Polatlı", "Diğer İlçeler"] },
+  "Kırıkkale": { region: 3, districts: ["Merkez", "Yahşihan", "Keskin", "Delice", "Diğer İlçeler"] },
+  "Kütahya": { region: 3, districts: ["Merkez", "Tavşanlı", "Simav", "Gediz", "Emet", "Diğer İlçeler"] },
+  "Afyonkarahisar": { region: 3, districts: ["Merkez", "Sandıklı", "Dinar", "Bolvadin", "Emirdağ", "Diğer İlçeler"] },
+  "İzmir": { region: 3, districts: ["Konak", "Karşıyaka", "Bornova", "Buca", "Bayraklı", "Çiğli", "Gaziemir", "Torbalı", "Menemen", "Urla", "Çeşme", "Diğer İlçeler"] },
+  "Manisa": { region: 3, districts: ["Yunusemre", "Şehzadeler", "Akhisar", "Turgutlu", "Salihli", "Soma", "Alaşehir", "Diğer İlçeler"] },
+  "Aydın": { region: 3, districts: ["Efeler", "Nazilli", "Kuşadası", "Söke", "Didim", "Çine", "Diğer İlçeler"] },
+  "Kırşehir": { region: 4, districts: ["Merkez", "Kaman", "Mucur", "Çiçekdağı", "Diğer İlçeler"] },
+  "Nevşehir": { region: 4, districts: ["Merkez", "Ürgüp", "Avanos", "Gülşehir", "Derinkuyu", "Diğer İlçeler"] },
+  "Kayseri": { region: 4, districts: ["Melikgazi", "Kocasinan", "Talas", "Develi", "İncesu", "Diğer İlçeler"] },
+  "Aksaray": { region: 4, districts: ["Merkez", "Ortaköy", "Eskil", "Gülağaç", "Diğer İlçeler"] },
+  "Konya": { region: 4, districts: ["Selçuklu", "Meram", "Karatay", "Ereğli", "Akşehir", "Beyşehir", "Seydişehir", "Diğer İlçeler"] },
+  "Denizli": { region: 4, districts: ["Pamukkale", "Merkezefendi", "Çivril", "Acıpayam", "Tavas", "Diğer İlçeler"] },
+  "Isparta": { region: 4, districts: ["Merkez", "Yalvaç", "Eğirdir", "Şarkikaraağaç", "Diğer İlçeler"] },
+  "Burdur": { region: 4, districts: ["Merkez", "Bucak", "Gölhisar", "Yeşilova", "Diğer İlçeler"] },
+  "Antalya": { region: 4, districts: ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya", "Manavgat", "Serik", "Döşemealtı", "Kumluca", "Diğer İlçeler"] },
+  "Muğla": { region: 4, districts: ["Menteşe", "Bodrum", "Fethiye", "Marmaris", "Milas", "Ortaca", "Dalaman", "Datça", "Diğer İlçeler"] }
 };
 
 const CATEGORIES = ["Yavrulu Ranzalar", "2 Kişilik Ranzalar", "Gardıroplar", "Çalışma Masaları"];
@@ -426,59 +548,50 @@ const DEFAULT_STATE = {
   password: "1453",
   whatsapp: "905000000000",
   instagramUrl: "https://www.instagram.com/",
+  githubRepo: "ranzafabrikasi/Katalog",
+  regionDiscounts: {
+    1: { standard: 1500, low: 750, under20k: 1000 },
+    2: { standard: 1500, low: 750, under20k: 1000 },
+    3: { standard: 2000, low: 1000, under20k: 1250 },
+    4: { standard: 2500, low: 1250, under20k: 1500 }
+  },
   reels: [
-    {
-      title: "Masal Yavrulu Ranza Merdiven Dolapları",
-      thumb: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=500&q=80",
-      url: "https://www.instagram.com/"
-    },
-    {
-      title: "150 Kg Çelik Destekli Yatak Altı Testi",
-      thumb: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=500&q=80",
-      url: "https://www.instagram.com/"
-    },
-    {
-      title: "Müşteri Evi Kurulum Videosu - İzmir",
-      thumb: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=500&q=80",
-      url: "https://www.instagram.com/"
-    }
+    "https://www.instagram.com/",
+    "https://www.instagram.com/"
   ],
   reviews: [
     {
       author: "Ayşe K.",
       city: "İstanbul / Pendik",
-      text: "Merdiven kapaklarının tek parça açılması ve alt yavrulu yatağın tekerlekli olması çok pratik. Kurulum ekibi tam saatinde gelip tertemiz teslim etti."
+      text: "Merdiven kapaklarının tek parça açılması ve alt yavrulu yatağın tekerlekli olması çok pratik. Kurulum ekibi tam saatinde gelip tertemiz teslim etti.",
+      photo: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80"
     },
     {
       author: "Mehmet T.",
       city: "İzmir / Bornova",
-      text: "Çelik destekli olması gerçekten güven veriyor, üst kata ben bile çıktım en ufak esneme yok. Kapıda ödeme kolaylığı için teşekkürler."
-    },
-    {
-      author: "Zeynep D.",
-      city: "Ankara / Çankaya",
-      text: "İki çocuğumuz için Masal modelini aldık, hem odada yer açıldı hem de merdiven dolapları bütün oyuncakları topladı."
+      text: "Çelik destekli olması gerçekten güven veriyor, üst kata ben bile çıktım en ufak esneme yok. Kapıda ödeme kolaylığı için teşekkürler.",
+      photo: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=600&q=80"
     }
   ],
   products: [
     {
       id: 1,
       category: "Yavrulu Ranzalar",
-      title: "Masal Merdivenli Yavrulu Ranze",
-      basePrice: 18500,
+      title: "Masal Merdivenli Yavrulu Ranza",
       badge: "En Çok Tercih Edilen",
-      colors: [
-        { name: "Beyaz - Pembe", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" },
-        { name: "Beyaz - Antrasit", img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80" }
+      discountMode: "under20k_special",
+      maxMattress: 3,
+      regionPrices: { 1: 18500, 2: 19250, 3: 20500, 4: 21500 },
+      mattressPrices: { 1: 2750, 2: 2900, 3: 3100, 4: 3300 },
+      materials: [
+        { label: "1. Sınıf Melamin Kaplı Yonga Levha (Standart)", regionExtras: { 1: 0, 2: 0, 3: 0, 4: 0 } },
+        { label: "MDF Gövde & Lake Boyalı Ön Yüzey", regionExtras: { 1: 3000, 2: 3250, 3: 3500, 4: 3800 } }
       ],
-      mattresses: [
-        { label: "Yataksız (Sadece Ranza)", price: 0 },
-        { label: "+1 Adet Ortopedik Yatak", price: 2750 },
-        { label: "+2 Adet Ortopedik Yatak", price: 5500 },
-        { label: "+3 Adet Ortopedik Yatak", price: 8250 }
+      images: [
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80"
       ],
       specs: [
-        "1. Sınıf 18mm Melamin Kaplı Yonga Levha gövde",
         "Çelik profil destekli yatak altları (150 kg taşıma kapasitesi)",
         "4 adet tek parça menteşeli merdiven dolabı",
         "Tekerlekli bağımsız alt yavru yatak modülü",
@@ -489,16 +602,18 @@ const DEFAULT_STATE = {
       id: 2,
       category: "2 Kişilik Ranzalar",
       title: "Luna Klasik 2 Kişilik Ranza",
-      basePrice: 14500,
       badge: "Çelik Destekli",
-      colors: [
-        { name: "Tam Beyaz", img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80" },
-        { name: "Meşe - Beyaz", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80" }
+      discountMode: "standard",
+      maxMattress: 2,
+      regionPrices: { 1: 15500, 2: 16200, 3: 17200, 4: 18200 },
+      mattressPrices: { 1: 2750, 2: 2900, 3: 3100, 4: 3300 },
+      materials: [
+        { label: "1. Sınıf Melamin Kaplı Yonga Levha (Standart)", regionExtras: { 1: 0, 2: 0, 3: 0, 4: 0 } },
+        { label: "Full MDF Gövde Farkı", regionExtras: { 1: 2500, 2: 2700, 3: 2900, 4: 3200 } }
       ],
-      mattresses: [
-        { label: "Yataksız (Sadece Ranza)", price: 0 },
-        { label: "+1 Adet Ortopedik Yatak", price: 2750 },
-        { label: "+2 Adet Ortopedik Yatak", price: 5500 }
+      images: [
+        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80"
       ],
       specs: [
         "Yüksek güvenlikli üst koruma korkuluğu",
@@ -510,12 +625,17 @@ const DEFAULT_STATE = {
       id: 3,
       category: "Gardıroplar",
       title: "3 Kapaklı Çekmeceli Genç Dolabı",
-      basePrice: 9800,
       badge: "Takım Uyumlu",
-      colors: [
-        { name: "Beyaz", img: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80" }
+      discountMode: "low",
+      maxMattress: 0,
+      regionPrices: { 1: 10500, 2: 11000, 3: 11800, 4: 12500 },
+      mattressPrices: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      materials: [
+        { label: "1. Sınıf Melamin Kaplı Yonga Levha", regionExtras: { 1: 0, 2: 0, 3: 0, 4: 0 } }
       ],
-      mattresses: [],
+      images: [
+        "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80"
+      ],
       specs: [
         "Genişlik: 120 cm | Yükseklik: 195 cm | Derinlik: 52 cm",
         "Yavaşlatıcılı menteşe sistemi ve geniş askılık alanı"
@@ -525,12 +645,15 @@ const DEFAULT_STATE = {
       id: 4,
       category: "Çalışma Masaları",
       title: "Kitaplıklı Çalışma Masası",
-      basePrice: 5400,
-      badge: "Kompakt Tasarım",
-      colors: [
-        { name: "Beyaz - Meşe", img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80" }
+      badge: "Net Fiyat",
+      discountMode: "none",
+      maxMattress: 0,
+      regionPrices: { 1: 5400, 2: 5800, 3: 6300, 4: 6800 },
+      mattressPrices: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      materials: [],
+      images: [
+        "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80"
       ],
-      mattresses: [],
       specs: [
         "Genişlik: 120 cm | Yükseklik: 145 cm | Derinlik: 60 cm",
         "Çizilmeye dayanıklı melamin kaplama yüzey"
@@ -539,13 +662,20 @@ const DEFAULT_STATE = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem("rf_catalog_state_v3")) || DEFAULT_STATE;
+let state = JSON.parse(localStorage.getItem("rf_catalog_state_v6")) || DEFAULT_STATE;
 let selectedCity = localStorage.getItem("rf_selected_city") || "";
 let selectedDistrict = localStorage.getItem("rf_selected_district") || "";
 let activeCategory = CATEGORIES[0];
 let currentModalProduct = null;
-let currentModalColorIdx = 0;
-let currentModalMattressIdx = 0;
+let currentModalSlideIdx = 0;
+let currentMaterialIdx = 0;
+let currentMattressCount = 0;
+let cardSlideIndices = {};
+
+// GitHub Galeri Seçici Değişkenleri
+let ghGalleryTarget = null; // 'review' veya ürün index numarası (0, 1, ...)
+let ghGalleryCache = [];
+let ghSelectedPaths = new Set();
 
 function init() {
   const citySelect = document.getElementById("gate-city");
@@ -555,6 +685,8 @@ function init() {
     opt.textContent = city;
     citySelect.appendChild(opt);
   });
+
+  setupModalSwipe();
 
   if (selectedCity && CITIES_DATA[selectedCity]) {
     showCatalog();
@@ -596,12 +728,42 @@ function resetLocation() {
   document.getElementById("location-gate").style.display = "flex";
 }
 
-function getCityFee() {
-  return (CITIES_DATA[selectedCity] ? CITIES_DATA[selectedCity].fee : 0);
+function getCurrentRegion() {
+  return (CITIES_DATA[selectedCity] ? CITIES_DATA[selectedCity].region : 1);
+}
+
+// 4 Bölge + 4 Bölgeli Malzeme Kalitesi + Yatak + Özel İndirim Hesaplama Motoru
+function calculateProductPricing(product, mattressCount = 0, materialIdx = 0) {
+  const reg = getCurrentRegion();
+  const base = Number(product.regionPrices[reg] || 0);
+  const unitMattress = Number(product.mattressPrices[reg] || 0);
+  const matList = product.materials || [];
+  const activeMat = matList[materialIdx];
+  const matExtra = activeMat
+    ? Number((activeMat.regionExtras && activeMat.regionExtras[reg] !== undefined) ? activeMat.regionExtras[reg] : (activeMat.price || 0))
+    : 0;
+
+  const grossTotal = base + matExtra + (mattressCount * unitMattress);
+
+  const regDisc = state.regionDiscounts[reg] || { standard: 0, low: 0, under20k: 0 };
+  let discount = 0;
+
+  if (product.discountMode === "none") {
+    discount = 0;
+  } else if (product.discountMode === "low") {
+    discount = Number(regDisc.low || 0);
+  } else if (product.discountMode === "under20k_special") {
+    discount = grossTotal < 20000 ? Number(regDisc.under20k || 0) : Number(regDisc.standard || 0);
+  } else {
+    discount = Number(regDisc.standard || 0);
+  }
+
+  const finalPrice = Math.max(0, grossTotal - discount);
+  return { grossTotal, discount, finalPrice, unitMattress, matExtra };
 }
 
 function formatTL(num) {
-  return num.toLocaleString("tr-TR") + " TL";
+  return Number(num).toLocaleString("tr-TR") + " TL";
 }
 
 function showCatalog() {
@@ -632,10 +794,15 @@ function renderTabs() {
   });
 }
 
+function getProductImages(p) {
+  if (p.images && p.images.length > 0) return p.images;
+  if (p.colors && p.colors.length > 0) return p.colors.map(c => c.img);
+  return [""];
+}
+
 function renderProducts() {
   const grid = document.getElementById("product-grid");
   grid.innerHTML = "";
-  const fee = getCityFee();
   const filtered = state.products.filter(p => p.category === activeCategory);
 
   if (filtered.length === 0) {
@@ -644,50 +811,87 @@ function renderProducts() {
   }
 
   filtered.forEach(p => {
-    const netPrice = Number(p.basePrice) + fee;
-    const coverImg = (p.colors && p.colors[0]) ? p.colors[0].img : "";
-    const colorTags = (p.colors || []).map(c => `<span class="color-tag">${c.name}</span>`).join("");
+    const calc = calculateProductPricing(p, 0, 0);
+    const imgs = getProductImages(p);
+    if (cardSlideIndices[p.id] === undefined) cardSlideIndices[p.id] = 0;
+    const curIdx = cardSlideIndices[p.id] % imgs.length;
 
     const card = document.createElement("div");
     card.className = "card";
     card.onclick = () => openProductModal(p.id);
     card.innerHTML = `
-      <div class="card-img">
+      <div class="card-img" id="card-img-box-${p.id}">
         ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ""}
-        <img src="${coverImg}" alt="${p.title}">
+        ${calc.discount > 0 ? `<span class="discount-badge">-${formatTL(calc.discount)} İndirim</span>` : ""}
+        <img id="card-photo-${p.id}" src="${imgs[curIdx]}" alt="${p.title}">
+        ${imgs.length > 1 ? `
+          <button class="slider-arrow prev" onclick="stepCardSlide(event, ${p.id}, -1)">‹</button>
+          <button class="slider-arrow next" onclick="stepCardSlide(event, ${p.id}, 1)">›</button>
+          <div class="slider-dots" id="card-dots-${p.id}">
+            ${imgs.map((_, i) => `<span class="slider-dot ${i === curIdx ? "active" : ""}"></span>`).join("")}
+          </div>
+        ` : ""}
       </div>
       <div class="card-body">
-        <div>
-          <div class="card-title">${p.title}</div>
-          <div class="colors-row">${colorTags}</div>
-        </div>
+        <div class="card-title">${p.title}</div>
         <div class="price-box">
           <div>
-            <div class="price-val">${formatTL(netPrice)}</div>
+            ${calc.discount > 0 ? `<div class="old-price">${formatTL(calc.grossTotal)}</div>` : ""}
+            <div class="price-val">${formatTL(calc.finalPrice)}</div>
             <div class="price-sub">Teslimat & Kurulum Dahil</div>
           </div>
           <button class="btn-inspect">İncele</button>
         </div>
       </div>
     `;
+
+    if (imgs.length > 1) {
+      let startX = 0;
+      const imgBox = card.querySelector(`#card-img-box-${p.id}`);
+      imgBox.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+      imgBox.addEventListener("touchend", e => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 35) {
+          e.stopPropagation();
+          stepCardSlide(e, p.id, diff > 0 ? 1 : -1);
+        }
+      });
+    }
+
     grid.appendChild(card);
   });
+}
+
+function stepCardSlide(e, prodId, dir) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const prod = state.products.find(x => x.id === prodId);
+  if (!prod) return;
+  const imgs = getProductImages(prod);
+  cardSlideIndices[prodId] = (cardSlideIndices[prodId] + dir + imgs.length) % imgs.length;
+  const idx = cardSlideIndices[prodId];
+
+  const imgEl = document.getElementById(`card-photo-${prodId}`);
+  if (imgEl) imgEl.src = imgs[idx];
+  const dotsEl = document.getElementById(`card-dots-${prodId}`);
+  if (dotsEl) {
+    dotsEl.innerHTML = imgs.map((_, i) => `<span class="slider-dot ${i === idx ? "active" : ""}"></span>`).join("");
+  }
 }
 
 function renderReels() {
   const sec = document.getElementById("reels-section");
   const cont = document.getElementById("reels-container");
-  const list = state.reels || [];
+  const list = (state.reels || []).filter(Boolean);
   if (list.length === 0) {
     sec.style.display = "none";
     return;
   }
   sec.style.display = "block";
-  cont.innerHTML = list.map(r => `
-    <a class="reel-card" href="${r.url}" target="_blank" rel="noopener">
-      <img src="${r.thumb}" alt="${r.title}">
-      <div class="reel-play">▶</div>
-      <div class="reel-caption">${r.title}</div>
+  cont.innerHTML = list.map((url, idx) => `
+    <a class="reel-link-card" href="${url}" target="_blank" rel="noopener">
+      <span class="reel-top-tag">Instagram Reels #${idx + 1}</span>
+      <div class="reel-play-circle">▶</div>
+      <div class="reel-cta">Kurulum & Ürün Videosunu İzle</div>
     </a>
   `).join("");
 }
@@ -703,26 +907,37 @@ function renderReviews() {
   sec.style.display = "block";
   cont.innerHTML = list.map(rev => `
     <div class="review-card">
-      <div class="review-top">
-        <span class="review-author">${rev.author}</span>
-        <span class="review-city">${rev.city}</span>
+      ${rev.photo ? `<img class="review-photo" src="${rev.photo}" alt="Müşteri Kurulum Fotoğrafı" onclick="openPhotoZoom('${rev.photo}')">` : ""}
+      <div class="review-body">
+        <div class="review-top">
+          <span class="review-author">${rev.author}</span>
+          <span class="review-city">${rev.city}</span>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">${rev.text}</div>
       </div>
-      <div class="review-stars">★★★★★</div>
-      <div class="review-text">${rev.text}</div>
     </div>
   `).join("");
 }
 
+function openPhotoZoom(src) {
+  document.getElementById("zoomed-photo").src = src;
+  document.getElementById("photo-modal").classList.add("open");
+}
+
+/* --- ÜRÜN DETAY MODAL & 2:3 KAYDIRMALI GALERİ --- */
 function openProductModal(id) {
   currentModalProduct = state.products.find(p => p.id === id);
   if (!currentModalProduct) return;
-  currentModalColorIdx = 0;
-  currentModalMattressIdx = 0;
+  currentModalSlideIdx = 0;
+  currentMaterialIdx = 0;
+  currentMattressCount = 0;
 
   document.getElementById("m-title").textContent = currentModalProduct.title;
   document.getElementById("m-delivery-note").textContent = `${selectedCity} (${selectedDistrict}) adresine teslimat ve kurulum dahil net fiyattır.`;
 
-  updateModalGallery();
+  updateModalSlider();
+  renderModalMaterials();
   renderModalMattresses();
   renderModalSpecs();
   updateModalPrice();
@@ -730,29 +945,44 @@ function openProductModal(id) {
   document.getElementById("product-modal").classList.add("open");
 }
 
-function updateModalGallery() {
-  const colors = currentModalProduct.colors || [];
-  const activeColor = colors[currentModalColorIdx] || { name: "Standart", img: "" };
-  document.getElementById("m-img").src = activeColor.img;
+function updateModalSlider() {
+  const imgs = getProductImages(currentModalProduct);
+  const total = imgs.length;
+  currentModalSlideIdx = (currentModalSlideIdx + total) % total;
 
-  const thumbs = document.getElementById("m-colors");
-  thumbs.innerHTML = "";
-  colors.forEach((c, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "thumb-btn" + (idx === currentModalColorIdx ? " active" : "");
-    btn.textContent = c.name;
-    btn.onclick = () => {
-      currentModalColorIdx = idx;
-      updateModalGallery();
-    };
-    thumbs.appendChild(btn);
+  document.getElementById("m-img").src = imgs[currentModalSlideIdx];
+  document.getElementById("m-slide-counter").textContent = `${currentModalSlideIdx + 1} / ${total}`;
+  document.getElementById("m-prev-btn").style.display = total > 1 ? "flex" : "none";
+  document.getElementById("m-next-btn").style.display = total > 1 ? "flex" : "none";
+
+  const dots = document.getElementById("m-dots");
+  dots.innerHTML = total > 1
+    ? imgs.map((_, i) => `<span class="slider-dot ${i === currentModalSlideIdx ? "active" : ""}"></span>`).join("")
+    : "";
+}
+
+function changeModalSlide(dir) {
+  currentModalSlideIdx += dir;
+  updateModalSlider();
+}
+
+function setupModalSwipe() {
+  const slider = document.getElementById("modal-slider");
+  let startX = 0;
+  slider.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+  slider.addEventListener("touchend", e => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 35) {
+      changeModalSlide(diff > 0 ? 1 : -1);
+    }
   });
 }
 
-function renderModalMattresses() {
-  const sec = document.getElementById("m-mattress-section");
-  const grid = document.getElementById("m-mattress-options");
-  const list = currentModalProduct.mattresses || [];
+function renderModalMaterials() {
+  const sec = document.getElementById("m-material-section");
+  const grid = document.getElementById("m-material-options");
+  const list = currentModalProduct.materials || [];
+  const reg = getCurrentRegion();
 
   if (list.length === 0) {
     sec.style.display = "none";
@@ -760,17 +990,47 @@ function renderModalMattresses() {
   }
   sec.style.display = "block";
   grid.innerHTML = "";
-  list.forEach((m, idx) => {
+  list.forEach((mat, idx) => {
+    const extraPrice = Number((mat.regionExtras && mat.regionExtras[reg] !== undefined) ? mat.regionExtras[reg] : (mat.price || 0));
     const btn = document.createElement("button");
-    btn.className = "m-btn" + (idx === currentModalMattressIdx ? " active" : "");
-    btn.innerHTML = `<div>${m.label}</div><div style="font-size:12px; color:var(--accent);">${m.price > 0 ? "+" + formatTL(m.price) : "Dahil"}</div>`;
+    btn.className = "m-btn" + (idx === currentMaterialIdx ? " active" : "");
+    btn.innerHTML = `<div>${mat.label}</div><div style="font-size:12px; color:var(--accent);">${extraPrice > 0 ? "+" + formatTL(extraPrice) : "Standart Dahil"}</div>`;
     btn.onclick = () => {
-      currentModalMattressIdx = idx;
-      renderModalMattresses();
+      currentMaterialIdx = idx;
+      renderModalMaterials();
       updateModalPrice();
     };
     grid.appendChild(btn);
   });
+}
+
+function renderModalMattresses() {
+  const sec = document.getElementById("m-mattress-section");
+  const grid = document.getElementById("m-mattress-options");
+  const maxM = Number(currentModalProduct.maxMattress || 0);
+  const reg = getCurrentRegion();
+  const unitPrice = Number(currentModalProduct.mattressPrices[reg] || 0);
+
+  if (maxM <= 0 || unitPrice <= 0) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  grid.innerHTML = "";
+
+  for (let i = 0; i <= maxM; i++) {
+    const btn = document.createElement("button");
+    btn.className = "m-btn" + (i === currentMattressCount ? " active" : "");
+    const label = i === 0 ? "Yataksız (Sadece Ranza)" : `+${i} Adet Ortopedik Yatak`;
+    const sub = i === 0 ? "Dahil" : `+${formatTL(i * unitPrice)}`;
+    btn.innerHTML = `<div>${label}</div><div style="font-size:12px; color:var(--accent);">${sub}</div>`;
+    btn.onclick = () => {
+      currentMattressCount = i;
+      renderModalMattresses();
+      updateModalPrice();
+    };
+    grid.appendChild(btn);
+  }
 }
 
 function renderModalSpecs() {
@@ -779,20 +1039,27 @@ function renderModalSpecs() {
 }
 
 function updateModalPrice() {
-  const fee = getCityFee();
-  const mList = currentModalProduct.mattresses || [];
-  const mPrice = (mList[currentModalMattressIdx] ? Number(mList[currentModalMattressIdx].price) : 0);
-  const total = Number(currentModalProduct.basePrice) + fee + mPrice;
-  document.getElementById("m-total-price").textContent = formatTL(total);
+  const calc = calculateProductPricing(currentModalProduct, currentMattressCount, currentMaterialIdx);
+  const discInfo = document.getElementById("m-discount-info");
+  const oldEl = document.getElementById("m-old-price");
+
+  if (calc.discount > 0) {
+    discInfo.textContent = `Bölge Kampanya İndirimi: -${formatTL(calc.discount)}`;
+    oldEl.textContent = formatTL(calc.grossTotal);
+  } else {
+    discInfo.textContent = "Net Kampanya Fiyatı";
+    oldEl.textContent = "";
+  }
+  document.getElementById("m-total-price").textContent = formatTL(calc.finalPrice);
 }
 
 function orderWhatsApp() {
-  const colorName = (currentModalProduct.colors[currentModalColorIdx] || {}).name || "-";
-  const mList = currentModalProduct.mattresses || [];
-  const mText = mList[currentModalMattressIdx] ? mList[currentModalMattressIdx].label : "Standart";
+  const matList = currentModalProduct.materials || [];
+  const matText = matList[currentMaterialIdx] ? matList[currentMaterialIdx].label : "Standart";
+  const mText = currentMattressCount === 0 ? "Yataksız" : `${currentMattressCount} Adet Ortopedik Yataklı`;
   const total = document.getElementById("m-total-price").textContent;
 
-  const msg = `Merhaba, katalogdan sipariş/bilgi almak istiyorum:\n• Ürün: ${currentModalProduct.title}\n• Renk: ${colorName}\n• Seçenek: ${mText}\n• Teslimat Yeri: ${selectedCity} / ${selectedDistrict}\n• Toplam Tutar: ${total}`;
+  const msg = `Merhaba, katalogdan sipariş/bilgi almak istiyorum:\n• Ürün: ${currentModalProduct.title}\n• Malzeme Kalitesi: ${matText}\n• Yatak Seçimi: ${mText}\n• Teslimat Yeri: ${selectedCity} / ${selectedDistrict}\n• İndirimli Net Tutar: ${total}`;
   window.open(`https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
@@ -804,6 +1071,109 @@ function toggleMobilePreview() {
   document.body.classList.toggle("mobile-preview");
   const isMobile = document.body.classList.contains("mobile-preview");
   document.getElementById("mobile-toggle-btn").textContent = isMobile ? "🖥️ Masaüstü Görünümü" : "📱 Telefon Görünümü";
+}
+
+/* --- GITHUB 'gorseller/' KLASÖRÜ CANLI GALERİ SEÇİCİ --- */
+function openGitHubGallery(target) {
+  ghGalleryTarget = target;
+  ghSelectedPaths.clear();
+  document.getElementById("gh-gallery-modal").classList.add("open");
+  loadGitHubGallery(false);
+}
+
+async function loadGitHubGallery(forceRefresh = false) {
+  const repoInput = document.getElementById("cfg-gh-repo");
+  const repo = (repoInput && repoInput.value.trim()) || state.githubRepo || "ranzafabrikasi/Katalog";
+  const statusEl = document.getElementById("gh-gallery-status");
+  const gridEl = document.getElementById("gh-gallery-grid");
+
+  if (!forceRefresh && ghGalleryCache.length > 0) {
+    renderGitHubGalleryGrid(ghGalleryCache);
+    return;
+  }
+
+  statusEl.textContent = "GitHub'daki 'gorseller' klasörü yükleniyor...";
+  gridEl.innerHTML = "";
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/gorseller?t=${Date.now()}`);
+    if (!res.ok) {
+      throw new Error("Klasör bulunamadı");
+    }
+    const items = await res.json();
+    const imageFiles = (Array.isArray(items) ? items : []).filter(item =>
+      item.type === "file" && /\.(jpg|jpeg|png|webp|gif)$/i.test(item.name)
+    );
+
+    if (imageFiles.length === 0) {
+      statusEl.innerHTML = "GitHub'daki <b>gorseller</b> klasöründe henüz resim dosyası yok. Önce GitHub deponuzda <b>gorseller</b> klasörüne fotoğraflarınızı yükleyin.";
+      return;
+    }
+
+    ghGalleryCache = imageFiles.map(f => ({
+      name: f.name,
+      relPath: `gorseller/${f.name}`,
+      previewUrl: f.download_url
+    }));
+
+    statusEl.textContent = `Toplam ${ghGalleryCache.length} fotoğraf bulundu. Seçmek için üzerlerine tıklayın:`;
+    renderGitHubGalleryGrid(ghGalleryCache);
+  } catch (err) {
+    statusEl.innerHTML = `<b>gorseller</b> klasörüne ulaşılamadı. GitHub'da <code>${repo}</code> deponuzun içinde <b>gorseller</b> klasörü oluşturup içine en az 1 fotoğraf yüklediğinizden emin olun.`;
+  }
+}
+
+function renderGitHubGalleryGrid(items) {
+  const gridEl = document.getElementById("gh-gallery-grid");
+  gridEl.innerHTML = items.map((item, idx) => {
+    const isSel = ghSelectedPaths.has(item.relPath);
+    return `
+      <div class="gh-photo-item ${isSel ? "selected" : ""}" onclick="toggleGitHubPhoto(${idx})">
+        <span class="gh-check">✓</span>
+        <img src="${item.previewUrl}" alt="${item.name}" loading="lazy">
+        <div class="gh-photo-name" title="${item.name}">${item.name}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleGitHubPhoto(idx) {
+  const item = ghGalleryCache[idx];
+  if (!item) return;
+
+  if (ghGalleryTarget === "review") {
+    ghSelectedPaths.clear();
+    ghSelectedPaths.add(item.relPath);
+  } else {
+    if (ghSelectedPaths.has(item.relPath)) {
+      ghSelectedPaths.delete(item.relPath);
+    } else {
+      ghSelectedPaths.add(item.relPath);
+    }
+  }
+  renderGitHubGalleryGrid(ghGalleryCache);
+}
+
+function confirmGitHubGallerySelection() {
+  const selected = Array.from(ghSelectedPaths);
+  if (selected.length === 0) {
+    alert("Lütfen en az bir fotoğraf seçin.");
+    return;
+  }
+
+  if (ghGalleryTarget === "review") {
+    const revArea = document.getElementById("cfg-reviews");
+    revArea.value = (revArea.value ? revArea.value.trim() + "\n" : "") + `Müşteri Adı | Şehir | Yorumunuzu buraya yazın | ${selected[0]}`;
+  } else if (typeof ghGalleryTarget === "number") {
+    const imgArea = document.getElementById(`p-images-${ghGalleryTarget}`);
+    if (imgArea) {
+      const existing = imgArea.value.split("\n").map(s => s.trim()).filter(Boolean);
+      const merged = [...existing, ...selected];
+      imgArea.value = merged.join("\n");
+    }
+  }
+
+  closeModal("gh-gallery-modal");
 }
 
 /* --- ADMIN PANELİ FONKSİYONLARI --- */
@@ -827,15 +1197,43 @@ function renderAdminPanel() {
   document.getElementById("cfg-wa").value = state.whatsapp;
   document.getElementById("cfg-pass").value = state.password;
   document.getElementById("cfg-ig").value = state.instagramUrl || "";
-  document.getElementById("cfg-reels").value = (state.reels || []).map(r => `${r.title} | ${r.thumb} | ${r.url}`).join("\n");
-  document.getElementById("cfg-reviews").value = (state.reviews || []).map(rev => `${rev.author} | ${rev.city} | ${rev.text}`).join("\n");
+  document.getElementById("cfg-gh-repo").value = state.githubRepo || "ranzafabrikasi/Katalog";
+  document.getElementById("cfg-reels").value = (state.reels || []).join("\n");
+  document.getElementById("cfg-reviews").value = (state.reviews || []).map(rev => `${rev.author} | ${rev.city} | ${rev.text}${rev.photo ? " | " + rev.photo : ""}`).join("\n");
+
+  const regDiscDiv = document.getElementById("admin-region-discounts");
+  regDiscDiv.innerHTML = [1, 2, 3, 4].map(r => {
+    const d = state.regionDiscounts[r] || { standard: 0, low: 0, under20k: 0 };
+    return `
+      <div style="background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #dcfce7; margin-bottom:6px;">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--primary);">${REGION_NAMES[r]}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div>
+            <label style="font-size:10px;">Standart İndirim (TL)</label>
+            <input type="number" id="rd-std-${r}" value="${d.standard}">
+          </div>
+          <div>
+            <label style="font-size:10px;">Düşük Pay İndirimi (TL)</label>
+            <input type="number" id="rd-low-${r}" value="${d.low}">
+          </div>
+          <div>
+            <label style="font-size:10px;">20 Bin Altı İndirim (TL)</label>
+            <input type="number" id="rd-u20-${r}" value="${d.under20k}">
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
 
   const container = document.getElementById("admin-products-list");
   container.innerHTML = "";
 
   state.products.forEach((p, idx) => {
-    const colorsStr = (p.colors || []).map(c => `${c.name} | ${c.img}`).join("\n");
-    const mattressStr = (p.mattresses || []).map(m => `${m.label} | ${m.price}`).join("\n");
+    const imgsStr = getProductImages(p).join("\n");
+    const matStr = (p.materials || []).map(m => {
+      const rx = m.regionExtras || { 1: m.price || 0, 2: m.price || 0, 3: m.price || 0, 4: m.price || 0 };
+      return `${m.label} | ${rx[1] || 0} | ${rx[2] || 0} | ${rx[3] || 0} | ${rx[4] || 0}`;
+    }).join("\n");
     const specsStr = (p.specs || []).join("\n");
 
     const div = document.createElement("div");
@@ -847,7 +1245,7 @@ function renderAdminPanel() {
       </div>
       <div class="admin-row">
         <div>
-          <label style="font-size:11px;">Ürün Adı</label>
+          <label style="font-size:11px;">Ürün / Model Adı</label>
           <input type="text" id="p-title-${idx}" value="${p.title}">
         </div>
         <div>
@@ -859,24 +1257,59 @@ function renderAdminPanel() {
       </div>
       <div class="admin-row">
         <div>
-          <label style="font-size:11px;">Baz Fiyat (TL)</label>
-          <input type="number" id="p-price-${idx}" value="${p.basePrice}">
+          <label style="font-size:11px;">İndirim Kuralı</label>
+          <select id="p-disc-mode-${idx}">
+            <option value="standard" ${p.discountMode === "standard" ? "selected" : ""}>Standart Bölge İndirimi</option>
+            <option value="low" ${p.discountMode === "low" ? "selected" : ""}>Düşük İndirim Payı</option>
+            <option value="under20k_special" ${p.discountMode === "under20k_special" ? "selected" : ""}>20 Bin Altı Farklı / Üstü Standart Sepet</option>
+            <option value="none" ${p.discountMode === "none" ? "selected" : ""}>İndirim Yok</option>
+          </select>
         </div>
         <div>
-          <label style="font-size:11px;">Etiket (Opsiyonel)</label>
-          <input type="text" id="p-badge-${idx}" value="${p.badge || ""}">
+          <label style="font-size:11px;">Maksimum Yatak Seçeneği (0-4)</label>
+          <input type="number" min="0" max="4" id="p-maxm-${idx}" value="${p.maxMattress ?? 0}">
         </div>
       </div>
       <div style="margin-bottom:8px;">
-        <label style="font-size:11px;">Renkler ve Görsel Linkleri (Her satıra: Renk Adı | Görsel URL)</label>
-        <textarea rows="2" id="p-colors-${idx}">${colorsStr}</textarea>
+        <label style="font-size:11px;">Etiket (Örn: En Çok Tercih Edilen)</label>
+        <input type="text" id="p-badge-${idx}" value="${p.badge || ""}">
       </div>
+
+      <div style="font-size:11px; font-weight:700; margin:6px 0 4px;">4 Bölgeye Göre Ürün Baz Fiyatları (TL):</div>
+      <div class="admin-grid-4">
+        ${[1, 2, 3, 4].map(r => `
+          <div>
+            <label style="font-size:10px;">${REGION_NAMES[r]}</label>
+            <input type="number" id="p-rprice-${idx}-${r}" value="${p.regionPrices[r] || 0}">
+          </div>
+        `).join("")}
+      </div>
+
+      <div style="font-size:11px; font-weight:700; margin:6px 0 4px;">4 Bölgeye Göre 1 Adet Yatak Fiyatı (TL):</div>
+      <div class="admin-grid-4">
+        ${[1, 2, 3, 4].map(r => `
+          <div>
+            <label style="font-size:10px;">${REGION_NAMES[r]} Yatak</label>
+            <input type="number" id="p-mprice-${idx}-${r}" value="${p.mattressPrices[r] || 0}">
+          </div>
+        `).join("")}
+      </div>
+
       <div style="margin-bottom:8px;">
-        <label style="font-size:11px;">Yatak Seçenekleri (Her satıra: Seçenek Adı | Ek Fiyat TL — Boş bırakılabilir)</label>
-        <textarea rows="3" id="p-mattress-${idx}">${mattressStr}</textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+          <label style="font-size:11px; font-weight:700;">Ürün Görselleri (2:3 Kaydırmalı Galeri - GitHub "gorseller/" yolu)</label>
+          <button type="button" class="btn-sm btn-gallery" onclick="openGitHubGallery(${idx})">🖼️ GitHub Galerisinden Seç</button>
+        </div>
+        <textarea rows="3" id="p-images-${idx}" placeholder="gorseller/masal-ranza-1.jpg">${imgsStr}</textarea>
       </div>
+
+      <div style="margin-bottom:8px;">
+        <label style="font-size:11px; font-weight:700;">Malzeme Kalitesi (Her satıra: Malzeme Adı | İstanbul | Yakın | Şehir Dışı | Uzak)</label>
+        <textarea rows="2" id="p-materials-${idx}" placeholder="MDF Lake Gövde | 3000 | 3250 | 3500 | 3800">${matStr}</textarea>
+      </div>
+
       <div>
-        <label style="font-size:11px;">Ürün Bilgileri & Özellikler (Her satıra bir madde)</label>
+        <label style="font-size:11px; font-weight:700;">Ürün Bilgileri & Özellikler (Her satıra bir madde)</label>
         <textarea rows="3" id="p-specs-${idx}">${specsStr}</textarea>
       </div>
     `;
@@ -889,10 +1322,13 @@ function addNewProduct() {
     id: Date.now(),
     category: activeCategory,
     title: "Yeni Ranza Modeli",
-    basePrice: 15000,
     badge: "Yeni",
-    colors: [{ name: "Beyaz", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" }],
-    mattresses: [{ label: "Yataksız", price: 0 }, { label: "+1 Ortopedik Yatak", price: 2750 }],
+    discountMode: "standard",
+    maxMattress: 2,
+    regionPrices: { 1: 16000, 2: 16750, 3: 17750, 4: 18750 },
+    mattressPrices: { 1: 2750, 2: 2900, 3: 3100, 4: 3300 },
+    materials: [{ label: "1. Sınıf Melamin Kaplı Yonga Levha (Standart)", regionExtras: { 1: 0, 2: 0, 3: 0, 4: 0 } }],
+    images: ["gorseller/ornek.jpg"],
     specs: ["1. sınıf melamin kaplı yonga levha", "Çelik destekli yatak altı"]
   });
   renderAdminPanel();
@@ -909,42 +1345,60 @@ function collectAdminData() {
   state.whatsapp = document.getElementById("cfg-wa").value.trim();
   state.password = document.getElementById("cfg-pass").value.trim() || "1453";
   state.instagramUrl = document.getElementById("cfg-ig").value.trim();
+  state.githubRepo = document.getElementById("cfg-gh-repo").value.trim() || "ranzafabrikasi/Katalog";
 
-  const reelsRaw = document.getElementById("cfg-reels").value.split("\n").filter(Boolean);
-  state.reels = reelsRaw.map(line => {
-    const [title, thumb, url] = line.split("|").map(s => s.trim());
-    return { title: title || "Video", thumb: thumb || "", url: url || state.instagramUrl };
+  [1, 2, 3, 4].forEach(r => {
+    state.regionDiscounts[r] = {
+      standard: Number(document.getElementById(`rd-std-${r}`).value) || 0,
+      low: Number(document.getElementById(`rd-low-${r}`).value) || 0,
+      under20k: Number(document.getElementById(`rd-u20-${r}`).value) || 0
+    };
   });
+
+  state.reels = document.getElementById("cfg-reels").value.split("\n").map(s => s.trim()).filter(Boolean);
 
   const revRaw = document.getElementById("cfg-reviews").value.split("\n").filter(Boolean);
   state.reviews = revRaw.map(line => {
-    const [author, city, text] = line.split("|").map(s => s.trim());
-    return { author: author || "Müşterimiz", city: city || "", text: text || "" };
+    const [author, city, text, photo] = line.split("|").map(s => s.trim());
+    return { author: author || "Müşterimiz", city: city || "", text: text || "", photo: photo || "" };
   });
 
   state.products = state.products.map((p, idx) => {
-    const colorsRaw = document.getElementById(`p-colors-${idx}`).value.split("\n").filter(Boolean);
-    const colors = colorsRaw.map(line => {
-      const [name, img] = line.split("|").map(s => s.trim());
-      return { name: name || "Standart", img: img || "" };
-    });
+    const images = document.getElementById(`p-images-${idx}`).value.split("\n").map(s => s.trim()).filter(Boolean);
 
-    const mattressRaw = document.getElementById(`p-mattress-${idx}`).value.split("\n").filter(Boolean);
-    const mattresses = mattressRaw.map(line => {
-      const [label, price] = line.split("|").map(s => s.trim());
-      return { label: label || "Seçenek", price: Number(price) || 0 };
+    const matRaw = document.getElementById(`p-materials-${idx}`).value.split("\n").filter(Boolean);
+    const materials = matRaw.map(line => {
+      const parts = line.split("|").map(s => s.trim());
+      return {
+        label: parts[0] || "Standart",
+        regionExtras: {
+          1: Number(parts[1]) || 0,
+          2: Number(parts[2]) || 0,
+          3: Number(parts[3]) || 0,
+          4: Number(parts[4]) || 0
+        }
+      };
     });
 
     const specs = document.getElementById(`p-specs-${idx}`).value.split("\n").map(s => s.trim()).filter(Boolean);
+    const regionPrices = {};
+    const mattressPrices = {};
+    [1, 2, 3, 4].forEach(r => {
+      regionPrices[r] = Number(document.getElementById(`p-rprice-${idx}-${r}`).value) || 0;
+      mattressPrices[r] = Number(document.getElementById(`p-mprice-${idx}-${r}`).value) || 0;
+    });
 
     return {
       ...p,
       title: document.getElementById(`p-title-${idx}`).value,
       category: document.getElementById(`p-cat-${idx}`).value,
-      basePrice: Number(document.getElementById(`p-price-${idx}`).value) || 0,
+      discountMode: document.getElementById(`p-disc-mode-${idx}`).value,
+      maxMattress: Number(document.getElementById(`p-maxm-${idx}`).value) || 0,
       badge: document.getElementById(`p-badge-${idx}`).value,
-      colors,
-      mattresses,
+      regionPrices,
+      mattressPrices,
+      images,
+      materials,
       specs
     };
   });
@@ -952,19 +1406,21 @@ function collectAdminData() {
 
 function saveAdminChanges() {
   collectAdminData();
-  localStorage.setItem("rf_catalog_state_v3", JSON.stringify(state));
+  localStorage.setItem("rf_catalog_state_v6", JSON.stringify(state));
   closeModal("admin-modal");
   showCatalog();
-  alert("Değişiklikler kaydedildi ve uygulandı!");
+  alert("Değişiklikler kaydedildi!");
 }
 
-function exportFullHTML() {
+function exportAndOpenGitHub() {
   collectAdminData();
-  localStorage.setItem("rf_catalog_state_v3", JSON.stringify(state));
+  localStorage.setItem("rf_catalog_state_v6", JSON.stringify(state));
   let fullSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   fullSource = fullSource.replace(/const DEFAULT_STATE = \{[\s\S]*?\};\n\nlet state/, `const DEFAULT_STATE = ${JSON.stringify(state, null, 2)};\n\nlet state`);
   navigator.clipboard.writeText(fullSource).then(() => {
-    alert("Güncel tüm HTML kodu panoya kopyalandı! GitHub'daki index.html dosyasının içine yapıştırıp kaydedebilirsiniz.");
+    const repo = state.githubRepo || "ranzafabrikasi/Katalog";
+    alert("Güncel HTML kodu kopyalandı! Açılacak GitHub sayfasında eski kodu silip (Ctrl+A) yeni kodu yapıştırın (Ctrl+V) ve Commit changes deyin.");
+    window.open(`https://github.com/${repo}/edit/main/index.html`, "_blank");
   });
 }
 
