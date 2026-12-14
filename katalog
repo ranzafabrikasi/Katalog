@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranza Fabrikası | Ürün Kataloğu</title>
+<style>
+  :root {
+    --primary: #1e293b;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --ig: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; transition: all 0.25s ease; }
+
+  /* Telefon Önizleme Modu */
+  body.mobile-preview { background: #1e293b; padding: 24px 0; display: flex; justify-content: center; }
+  body.mobile-preview #app-wrapper {
+    width: 393px; height: 812px; overflow-y: auto; background: var(--bg);
+    border-radius: 38px; border: 10px solid #0f172a; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  body.mobile-preview .grid { grid-template-columns: 1fr !important; padding: 12px !important; }
+  body.mobile-preview .header-inner { padding: 10px 14px !important; }
+
+  /* İl & İlçe Giriş Kapısı */
+  #location-gate {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  }
+  .gate-card {
+    background: #fff; width: 100%; max-width: 440px; padding: 32px 26px; border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border: 1px solid var(--border); text-align: center;
+  }
+  .gate-badge {
+    display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700;
+    padding: 5px 12px; border-radius: 99px; margin-bottom: 12px;
+  }
+  .gate-card h1 { font-size: 23px; color: var(--primary); margin-bottom: 8px; }
+  .gate-card p { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+  .form-group { text-align: left; margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--primary); }
+  select, input, textarea {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+    font-size: 15px; background: #fff; color: var(--text); outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--accent);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  /* Üst Bilgi & Kategoriler */
+  header {
+    background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+  }
+  .header-inner {
+    max-width: 1140px; margin: 0 auto; padding: 12px 18px; display: flex;
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: -0.3px; }
+  .brand span { color: var(--accent); }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ig-header-btn {
+    background: var(--ig); color: #fff; text-decoration: none; font-size: 12px; font-weight: 700;
+    padding: 6px 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .loc-pill {
+    display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 6px 12px;
+    border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--primary);
+  }
+  .loc-pill button {
+    background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer;
+    text-decoration: underline; font-size: 12px;
+  }
+  .tabs-wrap {
+    max-width: 1140px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 99px; border: 1.5px solid var(--border); background: #fff;
+    color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Ürün Kartları */
+  .grid {
+    max-width: 1140px; margin: 0 auto; padding: 18px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px;
+  }
+  .card {
+    background: #fff; border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
+    display: flex; flex-direction: column; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.06); }
+  .card-img {
+    width: 100%; height: 220px; background: #f1f5f9; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .card-badge {
+    position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.82); color: #fff;
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+  }
+  .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .card-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .colors-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .color-tag { font-size: 11px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; }
+  .price-box { border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .price-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .price-sub { font-size: 11px; color: var(--success); font-weight: 600; }
+  .btn-inspect {
+    background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Instagram Reels & Müşteri Yorumları Bölümü */
+  .extra-section { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .section-head h2 { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .reels-row {
+    display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin;
+  }
+  .reel-card {
+    min-width: 175px; max-width: 175px; height: 270px; border-radius: 16px; overflow: hidden;
+    position: relative; background: #0f172a; text-decoration: none; flex-shrink: 0;
+    border: 2px solid transparent; box-shadow: 0 6px 16px rgba(15,23,42,0.1);
+  }
+  .reel-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.2s; }
+  .reel-card:hover img { transform: scale(1.04); }
+  .reel-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.92);
+    color: #dc2743; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .reel-caption {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 24px 10px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff;
+    font-size: 12px; font-weight: 600; line-height: 1.3;
+  }
+  .reviews-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 8px;
+  }
+  .review-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+  }
+  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .review-author { font-weight: 700; font-size: 14px; color: var(--primary); }
+  .review-city { font-size: 11px; background: #f1f5f9; padding: 2px 8px; border-radius: 99px; color: var(--muted); }
+  .review-stars { color: #f59e0b; font-size: 13px; margin-bottom: 6px; letter-spacing: 1px; }
+  .review-text { font-size: 13px; color: #334155; }
+
+  /* Modal (Ürün Detay & Admin) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    border-radius: 20px; padding: 22px; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%;
+    border: none; background: #f1f5f9; font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .gallery-main {
+    width: 100%; height: 260px; border-radius: 14px; object-fit: cover; background: #f1f5f9; margin-bottom: 10px;
+  }
+  .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
+  .thumb-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff;
+    font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .thumb-btn.active { border-color: var(--accent); background: #fffbeb; color: #92400e; }
+  .opt-section { margin: 16px 0; }
+  .opt-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+  .mattress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-btn {
+    padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff;
+    text-align: left; cursor: pointer; font-size: 13px;
+  }
+  .m-btn.active { border-color: var(--accent); background: #fffbeb; font-weight: 700; }
+  .specs-list { list-style: none; background: #f8fafc; padding: 12px 14px; border-radius: 12px; font-size: 13px; }
+  .specs-list li { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+  .specs-list li:last-child { border-bottom: none; }
+  .btn-wa {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 14px; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700;
+    font-size: 15px; text-decoration: none; margin-top: 16px; border: none; cursor: pointer;
+  }
+
+  /* Alt Bar & Telefon Önizleme Butonu */
+  footer {
+    max-width: 1140px; margin: 30px auto 60px; padding: 20px 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  .btn-admin-open {
+    background: #e2e8f0; color: var(--primary); border: none; padding: 8px 14px;
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 12px;
+  }
+  .floating-mobile-btn {
+    position: fixed; bottom: 16px; right: 16px; z-index: 50; background: var(--primary);
+    color: #fff; border: none; padding: 11px 16px; border-radius: 99px; font-size: 13px;
+    font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.25); cursor: pointer;
+  }
+
+  /* Admin Paneli İçi */
+  .admin-item {
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; background: #f8fafc;
+  }
+  .admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .btn-sm { padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; }
+  .btn-add { background: #dbeafe; color: #1d4ed8; }
+</style>
+</head>
+<body>
+
+<div id="app-wrapper">
+  <!-- 1. İL & İLÇE SEÇİM KAPISI -->
+  <div id="location-gate">
+    <div class="gate-card">
+      <div class="gate-badge">29 İle Teslimat & Kurulum</div>
+      <h1>Ranza Fabrikası Katalog</h1>
+      <p>Bölgenize özel teslimat ve kurulum dahil net fiyatları görmek için il ve ilçenizi seçin.</p>
+      <div class="form-group">
+        <label>İl Seçiniz</label>
+        <select id="gate-city" onchange="populateDistricts('gate-city', 'gate-district')">
+          <option value="">-- İl Seçin --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>İlçe Seçiniz</label>
+        <select id="gate-district">
+          <option value="">-- Önce İl Seçin --</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="confirmLocation()">Kataloğu Aç</button>
+    </div>
+  </div>
+
+  <!-- 2. ANA KATALOG EKRANI -->
+  <div id="catalog-view" style="display:none;">
+    <header>
+      <div class="header-inner">
+        <div class="brand">RANZA <span>FABRİKASI</span></div>
+        <div class="header-actions">
+          <a id="header-ig-link" href="https://instagram.com" target="_blank" class="ig-header-btn">Instagram</a>
+          <div class="loc-pill">
+            <span id="selected-loc-label">İstanbul / Kadıköy</span>
+            <button onclick="resetLocation()">Değiştir</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabs-wrap" id="category-tabs"></div>
+    </header>
+
+    <main class="grid" id="product-grid"></main>
+
+    <!-- INSTAGRAM VİDEOLARI BÖLÜMÜ -->
+    <section class="extra-section" id="reels-section">
+      <div class="section-head">
+        <h2>Instagram Ürün & Kurulum Videolarımız</h2>
+        <a id="section-ig-link" href="https://instagram.com" target="_blank" style="font-size:13px; font-weight:700; color:#dc2743; text-decoration:none;">Tüm Videoları Gör →</a>
+      </div>
+      <div class="reels-row" id="reels-container"></div>
+    </section>
+
+    <!-- MÜŞTERİ YORUMLARI BÖLÜMÜ -->
+    <section class="extra-section" id="reviews-section" style="margin-top:26px;">
+      <div class="section-head">
+        <h2>Müşteri Yorumları & Memnuniyet</h2>
+      </div>
+      <div class="reviews-grid" id="reviews-container"></div>
+    </section>
+
+    <footer>
+      <div>© 2026 Ranza Fabrikası - Kapıda Ödeme & 3 Taksit İmkanı</div>
+      <button class="btn-admin-open" onclick="openAdminAuth()">🔒 Yönetim Paneli</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Telefon Önizleme Butonu -->
+<button class="floating-mobile-btn" id="mobile-toggle-btn" onclick="toggleMobilePreview()">📱 Telefon Görünümü</button>
+
+<!-- ÜRÜN DETAY PENCERESİ (İL DEĞİŞTİRME YOK) -->
+<div class="modal-backdrop" id="product-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('product-modal')">×</button>
+    <img id="m-img" class="gallery-main" src="" alt="Ürün Görseli">
+    <div class="gallery-thumbs" id="m-colors"></div>
+    <h2 id="m-title" style="font-size:20px; margin-bottom:4px;"></h2>
+    <div id="m-delivery-note" style="font-size:13px; color:var(--success); font-weight:600; margin-bottom:12px;"></div>
+
+    <div class="opt-section" id="m-mattress-section">
+      <div class="opt-title">Yatak Seçeneği Ekleyin:</div>
+      <div class="mattress-grid" id="m-mattress-options"></div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">Ürün Bilgileri & Özellikler:</div>
+      <ul class="specs-list" id="m-specs"></ul>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+      <div>
+        <div style="font-size:12px; color:var(--muted);">Toplam Net Fiyat</div>
+        <div id="m-total-price" style="font-size:24px; font-weight:800; color:var(--primary);"></div>
+      </div>
+      <button class="btn-wa" style="width:auto; margin:0; padding:12px 20px;" onclick="orderWhatsApp()">WhatsApp Sipariş</button>
+    </div>
+  </div>
+</div>
+
+<!-- ŞİFRE GİRİŞ PENCERESİ -->
+<div class="modal-backdrop" id="auth-modal">
+  <div class="modal-box" style="max-width:360px; text-align:center;">
+    <button class="modal-close" onclick="closeModal('auth-modal')">×</button>
+    <h3 style="margin-bottom:8px;">Yönetim Paneli Girişi</h3>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Devam etmek için yönetici şifresini girin.</p>
+    <input type="password" id="admin-pass-input" placeholder="Şifre (Varsayılan: 1453)" style="margin-bottom:12px; text-align:center;">
+    <button class="btn-primary" onclick="checkAdminPass()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- ADMİN PANELİ PENCERESİ -->
+<div class="modal-backdrop" id="admin-modal">
+  <div class="modal-box" style="max-width:680px;">
+    <button class="modal-close" onclick="closeModal('admin-modal')">×</button>
+    <h2 style="font-size:19px; margin-bottom:14px;">Katalog & İçerik Yönetimi</h2>
+
+    <div class="admin-item" style="background:#fffbeb; border-color:#fde68a;">
+      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Genel Ayarlar, Instagram & Şifre</div>
+      <div class="admin-row">
+        <div>
+          <label style="font-size:12px;">WhatsApp Numarası (905...)</label>
+          <input type="text" id="cfg-wa">
+        </div>
+        <div>
+          <label style="font-size:12px;">Yönetici Şifresi</label>
+          <input type="text" id="cfg-pass">
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;">Instagram Profil Linki (https://instagram.com/...)</label>
+        <input type="text" id="cfg-ig">
+      </div>
+    </div>
+
+    <div class="admin-item">
+      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Instagram Videoları / Reels Linkleri</div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Video Başlığı | Kapak Resmi Linki | Instagram Video Linki</b></div>
+      <textarea rows="4" id="cfg-reels"></textarea>
+    </div>
+
+    <div class="admin-item">
+      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Müşteri Yorumları</div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Müşteri Adı | Şehir | Yorum Metni</b></div>
+      <textarea rows="4" id="cfg-reviews"></textarea>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
+      <strong style="font-size:15px;">Ürün Listesi</strong>
+      <button class="btn-sm btn-add" onclick="addNewProduct()">+ Yeni Ürün Ekle</button>
+    </div>
+    <div id="admin-products-list"></div>
+
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+      <button class="btn-primary" style="flex:1;" onclick="saveAdminChanges()">Kaydet & Uygula</button>
+      <button class="btn-primary" style="flex:1; background:var(--primary);" onclick="exportFullHTML()">Güncel HTML Kodunu Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CITIES_DATA = {
+  "İstanbul": { fee: 0, districts: ["Tüm İlçeler (Avrupa & Anadolu)"] },
+  "Kocaeli": { fee: 0, districts: ["İzmit", "Gebze", "Darıca", "Çayırova", "Dilovası", "Körfez", "Derince", "Gölcük", "Başiskele", "Kartepe", "Kandıra", "Karamürsel"] },
+  "Sakarya": { fee: 0, districts: ["Adapazarı", "Serdivan", "Erenler", "Arifiye", "Sapanca", "Hendek", "Akyazı", "Karasu", "Diğer İlçeler"] },
+  "Tekirdağ": { fee: 0, districts: ["Süleymanpaşa", "Çorlu", "Çerkezköy", "Kapaklı", "Ergene", "Malkara", "Saray", "Diğer İlçeler"] },
+  "Bursa": { fee: 500, districts: ["Nilüfer", "Osmangazi", "Yıldırım", "İnegöl", "Gemlik", "Mudanya", "Mustafakemalpaşa", "Diğer İlçeler"] },
+  "Yalova": { fee: 500, districts: ["Merkez", "Çiftlikköy", "Çınarcık", "Altınova", "Armutlu", "Termal"] },
+  "Edirne": { fee: 750, districts: ["Merkez", "Keşan", "Uzunköprü", "İpsala", "Havsa", "Diğer İlçeler"] },
+  "Kırklareli": { fee: 750, districts: ["Merkez", "Lüleburgaz", "Babaeski", "Vize", "Pınarhisar", "Diğer İlçeler"] },
+  "Bolu": { fee: 750, districts: ["Merkez", "Gerede", "Mengen", "Mudurnu", "Göynük", "Diğer İlçeler"] },
+  "Düzce": { fee: 600, districts: ["Merkez", "Akçakoca", "Kaynaşlı", "Çilimli", "Gölyaka", "Diğer İlçeler"] },
+  "Bilecik": { fee: 750, districts: ["Merkez", "Bozüyük", "Osmaneli", "Söğüt", "Pazaryeri", "Diğer İlçeler"] },
+  "Eskişehir": { fee: 900, districts: ["Odunpazarı", "Tepebaşı", "Sivrihisar", "Çifteler", "Diğer İlçeler"] },
+  "Ankara": { fee: 1000, districts: ["Çankaya", "Keçiören", "Yenimahalle", "Mamak", "Etimesgut", "Sincan", "Altındağ", "Pursaklar", "Gölbaşı", "Polatlı", "Diğer İlçeler"] },
+  "Kırıkkale": { fee: 1200, districts: ["Merkez", "Yahşihan", "Keskin", "Delice", "Diğer İlçeler"] },
+  "Kırşehir": { fee: 1300, districts: ["Merkez", "Kaman", "Mucur", "Çiçekdağı", "Diğer İlçeler"] },
+  "Nevşehir": { fee: 1400, districts: ["Merkez", "Ürgüp", "Avanos", "Gülşehir", "Derinkuyu", "Diğer İlçeler"] },
+  "Kayseri": { fee: 1500, districts: ["Melikgazi", "Kocasinan", "Talas", "Develi", "İncesu", "Diğer İlçeler"] },
+  "Aksaray": { fee: 1400, districts: ["Merkez", "Ortaköy", "Eskil", "Gülağaç", "Diğer İlçeler"] },
+  "Konya": { fee: 1400, districts: ["Selçuklu", "Meram", "Karatay", "Ereğli", "Akşehir", "Beyşehir", "Seydişehir", "Diğer İlçeler"] },
+  "Afyonkarahisar": { fee: 1200, districts: ["Merkez", "Sandıklı", "Dinar", "Bolvadin", "Emirdağ", "Diğer İlçeler"] },
+  "Kütahya": { fee: 1000, districts: ["Merkez", "Tavşanlı", "Simav", "Gediz", "Emet", "Diğer İlçeler"] },
+  "Denizli": { fee: 1300, districts: ["Pamukkale", "Merkezefendi", "Çivril", "Acıpayam", "Tavas", "Diğer İlçeler"] },
+  "Isparta": { fee: 1400, districts: ["Merkez", "Yalvaç", "Eğirdir", "Şarkikaraağaç", "Diğer İlçeler"] },
+  "Burdur": { fee: 1400, districts: ["Merkez", "Bucak", "Gölhisar", "Yeşilova", "Diğer İlçeler"] },
+  "Antalya": { fee: 1500, districts: ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya", "Manavgat", "Serik", "Döşemealtı", "Kumluca", "Diğer İlçeler"] },
+  "Muğla": { fee: 1500, districts: ["Menteşe", "Bodrum", "Fethiye", "Marmaris", "Milas", "Ortaca", "Dalaman", "Datça", "Diğer İlçeler"] },
+  "Aydın": { fee: 1300, districts: ["Efeler", "Nazilli", "Kuşadası", "Söke", "Didim", "Çine", "Diğer İlçeler"] },
+  "İzmir": { fee: 1200, districts: ["Konak", "Karşıyaka", "Bornova", "Buca", "Bayraklı", "Çiğli", "Gaziemir", "Torbalı", "Menemen", "Urla", "Çeşme", "Diğer İlçeler"] },
+  "Manisa": { fee: 1200, districts: ["Yunusemre", "Şehzadeler", "Akhisar", "Turgutlu", "Salihli", "Soma", "Alaşehir", "Diğer İlçeler"] }
+};
+
+const CATEGORIES = ["Yavrulu Ranzalar", "2 Kişilik Ranzalar", "Gardıroplar", "Çalışma Masaları"];
+
+const DEFAULT_STATE = {
+  password: "1453",
+  whatsapp: "905000000000",
+  instagramUrl: "https://www.instagram.com/",
+  reels: [
+    {
+      title: "Masal Yavrulu Ranza Merdiven Dolapları",
+      thumb: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=500&q=80",
+      url: "https://www.instagram.com/"
+    },
+    {
+      title: "150 Kg Çelik Destekli Yatak Altı Testi",
+      thumb: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=500&q=80",
+      url: "https://www.instagram.com/"
+    },
+    {
+      title: "Müşteri Evi Kurulum Videosu - İzmir",
+      thumb: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=500&q=80",
+      url: "https://www.instagram.com/"
+    }
+  ],
+  reviews: [
+    {
+      author: "Ayşe K.",
+      city: "İstanbul / Pendik",
+      text: "Merdiven kapaklarının tek parça açılması ve alt yavrulu yatağın tekerlekli olması çok pratik. Kurulum ekibi tam saatinde gelip tertemiz teslim etti."
+    },
+    {
+      author: "Mehmet T.",
+      city: "İzmir / Bornova",
+      text: "Çelik destekli olması gerçekten güven veriyor, üst kata ben bile çıktım en ufak esneme yok. Kapıda ödeme kolaylığı için teşekkürler."
+    },
+    {
+      author: "Zeynep D.",
+      city: "Ankara / Çankaya",
+      text: "İki çocuğumuz için Masal modelini aldık, hem odada yer açıldı hem de merdiven dolapları bütün oyuncakları topladı."
+    }
+  ],
+  products: [
+    {
+      id: 1,
+      category: "Yavrulu Ranzalar",
+      title: "Masal Merdivenli Yavrulu Ranze",
+      basePrice: 18500,
+      badge: "En Çok Tercih Edilen",
+      colors: [
+        { name: "Beyaz - Pembe", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" },
+        { name: "Beyaz - Antrasit", img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80" }
+      ],
+      mattresses: [
+        { label: "Yataksız (Sadece Ranza)", price: 0 },
+        { label: "+1 Adet Ortopedik Yatak", price: 2750 },
+        { label: "+2 Adet Ortopedik Yatak", price: 5500 },
+        { label: "+3 Adet Ortopedik Yatak", price: 8250 }
+      ],
+      specs: [
+        "1. Sınıf 18mm Melamin Kaplı Yonga Levha gövde",
+        "Çelik profil destekli yatak altları (150 kg taşıma kapasitesi)",
+        "4 adet tek parça menteşeli merdiven dolabı",
+        "Tekerlekli bağımsız alt yavru yatak modülü",
+        "İç yatak ölçüsü: 90x190 cm (Yavru: 90x180 cm)"
+      ]
+    },
+    {
+      id: 2,
+      category: "2 Kişilik Ranzalar",
+      title: "Luna Klasik 2 Kişilik Ranza",
+      basePrice: 14500,
+      badge: "Çelik Destekli",
+      colors: [
+        { name: "Tam Beyaz", img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80" },
+        { name: "Meşe - Beyaz", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80" }
+      ],
+      mattresses: [
+        { label: "Yataksız (Sadece Ranza)", price: 0 },
+        { label: "+1 Adet Ortopedik Yatak", price: 2750 },
+        { label: "+2 Adet Ortopedik Yatak", price: 5500 }
+      ],
+      specs: [
+        "Yüksek güvenlikli üst koruma korkuluğu",
+        "Çelik destekli güçlendirilmiş yatak tabanı",
+        "İç yatak ölçüsü: 90x190 cm"
+      ]
+    },
+    {
+      id: 3,
+      category: "Gardıroplar",
+      title: "3 Kapaklı Çekmeceli Genç Dolabı",
+      basePrice: 9800,
+      badge: "Takım Uyumlu",
+      colors: [
+        { name: "Beyaz", img: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80" }
+      ],
+      mattresses: [],
+      specs: [
+        "Genişlik: 120 cm | Yükseklik: 195 cm | Derinlik: 52 cm",
+        "Yavaşlatıcılı menteşe sistemi ve geniş askılık alanı"
+      ]
+    },
+    {
+      id: 4,
+      category: "Çalışma Masaları",
+      title: "Kitaplıklı Çalışma Masası",
+      basePrice: 5400,
+      badge: "Kompakt Tasarım",
+      colors: [
+        { name: "Beyaz - Meşe", img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80" }
+      ],
+      mattresses: [],
+      specs: [
+        "Genişlik: 120 cm | Yükseklik: 145 cm | Derinlik: 60 cm",
+        "Çizilmeye dayanıklı melamin kaplama yüzey"
+      ]
+    }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem("rf_catalog_state_v3")) || DEFAULT_STATE;
+let selectedCity = localStorage.getItem("rf_selected_city") || "";
+let selectedDistrict = localStorage.getItem("rf_selected_district") || "";
+let activeCategory = CATEGORIES[0];
+let currentModalProduct = null;
+let currentModalColorIdx = 0;
+let currentModalMattressIdx = 0;
+
+function init() {
+  const citySelect = document.getElementById("gate-city");
+  Object.keys(CITIES_DATA).forEach(city => {
+    const opt = document.createElement("option");
+    opt.value = city;
+    opt.textContent = city;
+    citySelect.appendChild(opt);
+  });
+
+  if (selectedCity && CITIES_DATA[selectedCity]) {
+    showCatalog();
+  }
+}
+
+function populateDistricts(cityId, distId) {
+  const city = document.getElementById(cityId).value;
+  const distSelect = document.getElementById(distId);
+  distSelect.innerHTML = "";
+  if (!city || !CITIES_DATA[city]) {
+    distSelect.innerHTML = '<option value="">-- Önce İl Seçin --</option>';
+    return;
+  }
+  CITIES_DATA[city].districts.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d;
+    opt.textContent = d;
+    distSelect.appendChild(opt);
+  });
+}
+
+function confirmLocation() {
+  const city = document.getElementById("gate-city").value;
+  const dist = document.getElementById("gate-district").value;
+  if (!city || !dist) {
+    alert("Lütfen il ve ilçe seçiniz.");
+    return;
+  }
+  selectedCity = city;
+  selectedDistrict = dist;
+  localStorage.setItem("rf_selected_city", city);
+  localStorage.setItem("rf_selected_district", dist);
+  showCatalog();
+}
+
+function resetLocation() {
+  document.getElementById("catalog-view").style.display = "none";
+  document.getElementById("location-gate").style.display = "flex";
+}
+
+function getCityFee() {
+  return (CITIES_DATA[selectedCity] ? CITIES_DATA[selectedCity].fee : 0);
+}
+
+function formatTL(num) {
+  return num.toLocaleString("tr-TR") + " TL";
+}
+
+function showCatalog() {
+  document.getElementById("location-gate").style.display = "none";
+  document.getElementById("catalog-view").style.display = "block";
+  document.getElementById("selected-loc-label").textContent = `${selectedCity} / ${selectedDistrict}`;
+  document.getElementById("header-ig-link").href = state.instagramUrl || "https://instagram.com";
+  document.getElementById("section-ig-link").href = state.instagramUrl || "https://instagram.com";
+  renderTabs();
+  renderProducts();
+  renderReels();
+  renderReviews();
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("category-tabs");
+  wrap.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (cat === activeCategory ? " active" : "");
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeCategory = cat;
+      renderTabs();
+      renderProducts();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById("product-grid");
+  grid.innerHTML = "";
+  const fee = getCityFee();
+  const filtered = state.products.filter(p => p.category === activeCategory);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">Bu kategoride henüz ürün bulunmuyor.</div>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const netPrice = Number(p.basePrice) + fee;
+    const coverImg = (p.colors && p.colors[0]) ? p.colors[0].img : "";
+    const colorTags = (p.colors || []).map(c => `<span class="color-tag">${c.name}</span>`).join("");
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openProductModal(p.id);
+    card.innerHTML = `
+      <div class="card-img">
+        ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ""}
+        <img src="${coverImg}" alt="${p.title}">
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-title">${p.title}</div>
+          <div class="colors-row">${colorTags}</div>
+        </div>
+        <div class="price-box">
+          <div>
+            <div class="price-val">${formatTL(netPrice)}</div>
+            <div class="price-sub">Teslimat & Kurulum Dahil</div>
+          </div>
+          <button class="btn-inspect">İncele</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderReels() {
+  const sec = document.getElementById("reels-section");
+  const cont = document.getElementById("reels-container");
+  const list = state.reels || [];
+  if (list.length === 0) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  cont.innerHTML = list.map(r => `
+    <a class="reel-card" href="${r.url}" target="_blank" rel="noopener">
+      <img src="${r.thumb}" alt="${r.title}">
+      <div class="reel-play">▶</div>
+      <div class="reel-caption">${r.title}</div>
+    </a>
+  `).join("");
+}
+
+function renderReviews() {
+  const sec = document.getElementById("reviews-section");
+  const cont = document.getElementById("reviews-container");
+  const list = state.reviews || [];
+  if (list.length === 0) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  cont.innerHTML = list.map(rev => `
+    <div class="review-card">
+      <div class="review-top">
+        <span class="review-author">${rev.author}</span>
+        <span class="review-city">${rev.city}</span>
+      </div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">${rev.text}</div>
+    </div>
+  `).join("");
+}
+
+function openProductModal(id) {
+  currentModalProduct = state.products.find(p => p.id === id);
+  if (!currentModalProduct) return;
+  currentModalColorIdx = 0;
+  currentModalMattressIdx = 0;
+
+  document.getElementById("m-title").textContent = currentModalProduct.title;
+  document.getElementById("m-delivery-note").textContent = `${selectedCity} (${selectedDistrict}) adresine teslimat ve kurulum dahil net fiyattır.`;
+
+  updateModalGallery();
+  renderModalMattresses();
+  renderModalSpecs();
+  updateModalPrice();
+
+  document.getElementById("product-modal").classList.add("open");
+}
+
+function updateModalGallery() {
+  const colors = currentModalProduct.colors || [];
+  const activeColor = colors[currentModalColorIdx] || { name: "Standart", img: "" };
+  document.getElementById("m-img").src = activeColor.img;
+
+  const thumbs = document.getElementById("m-colors");
+  thumbs.innerHTML = "";
+  colors.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "thumb-btn" + (idx === currentModalColorIdx ? " active" : "");
+    btn.textContent = c.name;
+    btn.onclick = () => {
+      currentModalColorIdx = idx;
+      updateModalGallery();
+    };
+    thumbs.appendChild(btn);
+  });
+}
+
+function renderModalMattresses() {
+  const sec = document.getElementById("m-mattress-section");
+  const grid = document.getElementById("m-mattress-options");
+  const list = currentModalProduct.mattresses || [];
+
+  if (list.length === 0) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  grid.innerHTML = "";
+  list.forEach((m, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "m-btn" + (idx === currentModalMattressIdx ? " active" : "");
+    btn.innerHTML = `<div>${m.label}</div><div style="font-size:12px; color:var(--accent);">${m.price > 0 ? "+" + formatTL(m.price) : "Dahil"}</div>`;
+    btn.onclick = () => {
+      currentModalMattressIdx = idx;
+      renderModalMattresses();
+      updateModalPrice();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function renderModalSpecs() {
+  const ul = document.getElementById("m-specs");
+  ul.innerHTML = (currentModalProduct.specs || []).map(s => `<li>• ${s}</li>`).join("");
+}
+
+function updateModalPrice() {
+  const fee = getCityFee();
+  const mList = currentModalProduct.mattresses || [];
+  const mPrice = (mList[currentModalMattressIdx] ? Number(mList[currentModalMattressIdx].price) : 0);
+  const total = Number(currentModalProduct.basePrice) + fee + mPrice;
+  document.getElementById("m-total-price").textContent = formatTL(total);
+}
+
+function orderWhatsApp() {
+  const colorName = (currentModalProduct.colors[currentModalColorIdx] || {}).name || "-";
+  const mList = currentModalProduct.mattresses || [];
+  const mText = mList[currentModalMattressIdx] ? mList[currentModalMattressIdx].label : "Standart";
+  const total = document.getElementById("m-total-price").textContent;
+
+  const msg = `Merhaba, katalogdan sipariş/bilgi almak istiyorum:\n• Ürün: ${currentModalProduct.title}\n• Renk: ${colorName}\n• Seçenek: ${mText}\n• Teslimat Yeri: ${selectedCity} / ${selectedDistrict}\n• Toplam Tutar: ${total}`;
+  window.open(`https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function toggleMobilePreview() {
+  document.body.classList.toggle("mobile-preview");
+  const isMobile = document.body.classList.contains("mobile-preview");
+  document.getElementById("mobile-toggle-btn").textContent = isMobile ? "🖥️ Masaüstü Görünümü" : "📱 Telefon Görünümü";
+}
+
+/* --- ADMIN PANELİ FONKSİYONLARI --- */
+function openAdminAuth() {
+  document.getElementById("admin-pass-input").value = "";
+  document.getElementById("auth-modal").classList.add("open");
+}
+
+function checkAdminPass() {
+  const entered = document.getElementById("admin-pass-input").value;
+  if (entered === state.password) {
+    closeModal("auth-modal");
+    renderAdminPanel();
+    document.getElementById("admin-modal").classList.add("open");
+  } else {
+    alert("Hatalı şifre!");
+  }
+}
+
+function renderAdminPanel() {
+  document.getElementById("cfg-wa").value = state.whatsapp;
+  document.getElementById("cfg-pass").value = state.password;
+  document.getElementById("cfg-ig").value = state.instagramUrl || "";
+  document.getElementById("cfg-reels").value = (state.reels || []).map(r => `${r.title} | ${r.thumb} | ${r.url}`).join("\n");
+  document.getElementById("cfg-reviews").value = (state.reviews || []).map(rev => `${rev.author} | ${rev.city} | ${rev.text}`).join("\n");
+
+  const container = document.getElementById("admin-products-list");
+  container.innerHTML = "";
+
+  state.products.forEach((p, idx) => {
+    const colorsStr = (p.colors || []).map(c => `${c.name} | ${c.img}`).join("\n");
+    const mattressStr = (p.mattresses || []).map(m => `${m.label} | ${m.price}`).join("\n");
+    const specsStr = (p.specs || []).join("\n");
+
+    const div = document.createElement("div");
+    div.className = "admin-item";
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <strong>#${idx + 1} - ${p.title}</strong>
+        <button class="btn-sm btn-danger" onclick="deleteProduct(${idx})">Ürünü Sil</button>
+      </div>
+      <div class="admin-row">
+        <div>
+          <label style="font-size:11px;">Ürün Adı</label>
+          <input type="text" id="p-title-${idx}" value="${p.title}">
+        </div>
+        <div>
+          <label style="font-size:11px;">Kategori</label>
+          <select id="p-cat-${idx}">
+            ${CATEGORIES.map(c => `<option value="${c}" ${c === p.category ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="admin-row">
+        <div>
+          <label style="font-size:11px;">Baz Fiyat (TL)</label>
+          <input type="number" id="p-price-${idx}" value="${p.basePrice}">
+        </div>
+        <div>
+          <label style="font-size:11px;">Etiket (Opsiyonel)</label>
+          <input type="text" id="p-badge-${idx}" value="${p.badge || ""}">
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="font-size:11px;">Renkler ve Görsel Linkleri (Her satıra: Renk Adı | Görsel URL)</label>
+        <textarea rows="2" id="p-colors-${idx}">${colorsStr}</textarea>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="font-size:11px;">Yatak Seçenekleri (Her satıra: Seçenek Adı | Ek Fiyat TL — Boş bırakılabilir)</label>
+        <textarea rows="3" id="p-mattress-${idx}">${mattressStr}</textarea>
+      </div>
+      <div>
+        <label style="font-size:11px;">Ürün Bilgileri & Özellikler (Her satıra bir madde)</label>
+        <textarea rows="3" id="p-specs-${idx}">${specsStr}</textarea>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addNewProduct() {
+  state.products.push({
+    id: Date.now(),
+    category: activeCategory,
+    title: "Yeni Ranza Modeli",
+    basePrice: 15000,
+    badge: "Yeni",
+    colors: [{ name: "Beyaz", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" }],
+    mattresses: [{ label: "Yataksız", price: 0 }, { label: "+1 Ortopedik Yatak", price: 2750 }],
+    specs: ["1. sınıf melamin kaplı yonga levha", "Çelik destekli yatak altı"]
+  });
+  renderAdminPanel();
+}
+
+function deleteProduct(idx) {
+  if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) {
+    state.products.splice(idx, 1);
+    renderAdminPanel();
+  }
+}
+
+function collectAdminData() {
+  state.whatsapp = document.getElementById("cfg-wa").value.trim();
+  state.password = document.getElementById("cfg-pass").value.trim() || "1453";
+  state.instagramUrl = document.getElementById("cfg-ig").value.trim();
+
+  const reelsRaw = document.getElementById("cfg-reels").value.split("\n").filter(Boolean);
+  state.reels = reelsRaw.map(line => {
+    const [title, thumb, url] = line.split("|").map(s => s.trim());
+    return { title: title || "Video", thumb: thumb || "", url: url || state.instagramUrl };
+  });
+
+  const revRaw = document.getElementById("cfg-reviews").value.split("\n").filter(Boolean);
+  state.reviews = revRaw.map(line => {
+    const [author, city, text] = line.split("|").map(s => s.trim());
+    return { author: author || "Müşterimiz", city: city || "", text: text || "" };
+  });
+
+  state.products = state.products.map((p, idx) => {
+    const colorsRaw = document.getElementById(`p-colors-${idx}`).value.split("\n").filter(Boolean);
+    const colors = colorsRaw.map(line => {
+      const [name, img] = line.split("|").map(s => s.trim());
+      return { name: name || "Standart", img: img || "" };
+    });
+
+    const mattressRaw = document.getElementById(`p-mattress-${idx}`).value.split("\n").filter(Boolean);
+    const mattresses = mattressRaw.map(line => {
+      const [label, price] = line.split("|").map(s => s.trim());
+      return { label: label || "Seçenek", price: Number(price) || 0 };
+    });
+
+    const specs = document.getElementById(`p-specs-${idx}`).value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    return {
+      ...p,
+      title: document.getElementById(`p-title-${idx}`).value,
+      category: document.getElementById(`p-cat-${idx}`).value,
+      basePrice: Number(document.getElementById(`p-price-${idx}`).value) || 0,
+      badge: document.getElementById(`p-badge-${idx}`).value,
+      colors,
+      mattresses,
+      specs
+    };
+  });
+}
+
+function saveAdminChanges() {
+  collectAdminData();
+  localStorage.setItem("rf_catalog_state_v3", JSON.stringify(state));
+  closeModal("admin-modal");
+  showCatalog();
+  alert("Değişiklikler kaydedildi ve uygulandı!");
+}
+
+function exportFullHTML() {
+  collectAdminData();
+  localStorage.setItem("rf_catalog_state_v3", JSON.stringify(state));
+  let fullSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  fullSource = fullSource.replace(/const DEFAULT_STATE = \{[\s\S]*?\};\n\nlet state/, `const DEFAULT_STATE = ${JSON.stringify(state, null, 2)};\n\nlet state`);
+  navigator.clipboard.writeText(fullSource).then(() => {
+    alert("Güncel tüm HTML kodu panoya kopyalandı! GitHub'daki index.html dosyasının içine yapıştırıp kaydedebilirsiniz.");
+  });
+}
+
+init();
+</script>
+</body>
+</html>
