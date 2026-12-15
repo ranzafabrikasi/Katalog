@@ -1,8 +1,13 @@
+
 const App = {
     LOC_STORAGE_KEY: 'rf_selected_location_v1',
     selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [], discountBrackets: [], locationRegionMap: {},
     activeCategory: null, activeProduct: null,
     detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1 },
+
+    isLocationLocked() {
+        return Boolean(this.selectedLocation && this.selectedLocation.province && this.selectedLocation.district);
+    },
 
     async init() {
         try {
@@ -10,6 +15,13 @@ const App = {
             if (typeof CartManager !== 'undefined') CartManager.init();
             this.populateLocationSelectors();
             await this.loadGeneralData();
+
+            // Sadece yonetici testi icin ?reset=1 parametresiyle kilidi sifirla
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('reset') === '1') {
+                localStorage.removeItem(this.LOC_STORAGE_KEY);
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
 
             const savedLoc = localStorage.getItem(this.LOC_STORAGE_KEY);
             if (savedLoc) {
@@ -24,10 +36,20 @@ const App = {
     },
 
     showScreen(name) {
+        // Konum bir kez secildiyse 'location' ekranina geri donusu tamamen engelle
+        if (name === 'location' && this.isLocationLocked()) {
+            name = 'categories';
+        }
+
         ['location-picker-section', 'categories-section', 'product-list-section', 'product-detail-section'].forEach(id => {
             const el = document.getElementById(id); if (el) el.classList.add('hidden');
         });
         const bar = document.getElementById('sticky-location-bar');
+        const changeBtn = document.getElementById('change-location-btn');
+        if (changeBtn && this.isLocationLocked()) {
+            changeBtn.classList.add('hidden');
+        }
+
         if (name === 'location') {
             if (bar) bar.classList.add('hidden');
             document.getElementById('location-picker-section')?.classList.remove('hidden');
@@ -70,10 +92,14 @@ const App = {
         });
 
         document.getElementById('show-categories-btn')?.addEventListener('click', async () => {
+            if (this.isLocationLocked()) return;
             if (!citySelect.value || !distSelect.value) { errBox?.classList.remove('hidden'); return; }
             await this.applyLocation(citySelect.value, distSelect.value, true);
         });
-        document.getElementById('change-location-btn')?.addEventListener('click', () => this.showScreen('location'));
+        document.getElementById('change-location-btn')?.addEventListener('click', () => {
+            if (this.isLocationLocked()) return;
+            this.showScreen('location');
+        });
         document.getElementById('brand-logo-btn')?.addEventListener('click', () => { if (this.selectedLocation) this.showScreen('categories'); });
         document.getElementById('back-to-categories-btn')?.addEventListener('click', () => this.showScreen('categories'));
         document.getElementById('back-to-models-btn')?.addEventListener('click', () => this.showScreen('list'));
@@ -112,8 +138,15 @@ const App = {
     },
 
     async applyLocation(province, district, showNotif) {
+        if (this.isLocationLocked() && (this.selectedLocation.province !== province || this.selectedLocation.district !== district)) {
+            return;
+        }
         this.selectedLocation = { province, district };
         localStorage.setItem(this.LOC_STORAGE_KEY, JSON.stringify(this.selectedLocation));
+
+        // Konum secildikten sonra Degistir butonunu ve secim ekranini kaldir
+        document.getElementById('change-location-btn')?.remove();
+        document.getElementById('location-picker-section')?.remove();
 
         document.getElementById('selected-location-text').textContent = `${province} / ${district}`;
         document.getElementById('cat-banner-city').textContent = `${province} (${district})`;
@@ -128,7 +161,7 @@ const App = {
 
         if (CartManager.items.length > 0) {
             await CartManager.refreshAndRender();
-            if (showNotif) showToast('Konum güncellendi, net fiyatlar hesaplandı.');
+            if (showNotif) showToast('Teslimat bölgeniz sabitlendi, net fiyatlar hesaplandı.');
         }
     },
 
