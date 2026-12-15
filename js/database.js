@@ -13,8 +13,20 @@ const DatabaseService = {
         return error ? [] : data;
     },
     async getCatalogForLocation(province, district) {
-        const { data, error } = await supabaseClient.rpc('get_catalog_for_location', { p_province: province, p_district: district });
-        return error ? { products: [], mattresses: [] } : data;
+        const [rpcRes, prodTiersRes] = await Promise.all([
+            supabaseClient.rpc('get_catalog_for_location', { p_province: province, p_district: district }),
+            supabaseClient.from('products').select('id, discount_tier')
+        ]);
+        const catalog = rpcRes.error ? { products: [], mattresses: [] } : (rpcRes.data || { products: [], mattresses: [] });
+        const tierMap = {};
+        (prodTiersRes.data || []).forEach(p => {
+            tierMap[p.id] = p.discount_tier || 'tam';
+        });
+        catalog.products = (catalog.products || []).map(p => ({
+            ...p,
+            discount_tier: tierMap[p.id] || p.discount_tier || 'tam'
+        }));
+        return catalog;
     },
     async calculateCartSummary(province, district, cartItems) {
         const payload = cartItems.map(item => ({
