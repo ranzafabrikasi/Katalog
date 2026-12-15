@@ -12,16 +12,28 @@ const PricingHelper = {
         return province === 'İstanbul' ? 'istanbul' : 'uzak';
     },
 
-    getBracketDiscount(tier, eligibleAmount, province, district, brackets) {
-        if (!tier || tier === 'yok' || eligibleAmount < 10000 || !Array.isArray(brackets)) return 0;
+    normalizeTier(rawTier) {
+        const t = String(rawTier || 'tam').trim().toLowerCase();
+        if (t === 'yok' || t === 'none' || t === 'indirim yok' || t === 'indirimsiz') return 'yok';
+        if (t === 'yari' || t === 'yarı' || t === 'ozel' || t === 'özel' || t === '500') return 'yari';
+        return 'tam';
+    },
+
+    getBracketDiscount(tier, amount, province, district, brackets) {
+        const normTier = this.normalizeTier(tier);
+        if (normTier === 'yok' || amount < 10000 || !Array.isArray(brackets)) return 0;
+
+        // 500 TL'lik ('yari') ozel indirimli urun 20.000 TL ve uzerine cikarsa normal ('tam') bareme gecer
+        const effectiveTier = (normTier === 'yari' && amount >= 20000) ? 'tam' : normTier;
+
         const regionCode = this.getRegionCode(province, district);
-        const br = brackets.find(b => b.tier === tier && b.region_code === regionCode);
+        const br = brackets.find(b => b.tier === effectiveTier && b.region_code === regionCode);
         if (!br) return 0;
 
-        if (eligibleAmount >= 40000) return Number(br.d_40_50 || 0);
-        if (eligibleAmount >= 30000) return Number(br.d_30_40 || 0);
-        if (eligibleAmount >= 20000) return Number(br.d_20_30 || 0);
-        if (eligibleAmount >= 10000) return Number(br.d_10_20 || 0);
+        if (amount >= 40000) return Number(br.d_40_50 || 0);
+        if (amount >= 30000) return Number(br.d_30_40 || 0);
+        if (amount >= 20000) return Number(br.d_20_30 || 0);
+        if (amount >= 10000) return Number(br.d_10_20 || 0);
         return 0;
     },
 
@@ -37,7 +49,7 @@ const PricingHelper = {
         }
 
         const subtotal = basePrice + mattressTotal;
-        const tier = product.discount_tier || 'tam';
+        const tier = this.normalizeTier(product.discount_tier);
         let discount = 0;
         let isSpecialOffer = false;
 
@@ -59,8 +71,9 @@ const PricingHelper = {
     calculateCartBreakdown(cartItems, products, mattresses, province, district, brackets) {
         let productsSubtotal = 0;
         let mattressesSubtotal = 0;
-        let tamEligibleTotal = 0;
-        let yariEligibleTotal = 0;
+        let hasTamProduct = false;
+        let hasYariProduct = false;
+        let yariOnlyTotal = 0;
         const calculatedItems = [];
 
         (cartItems || []).forEach(item => {
@@ -81,9 +94,13 @@ const PricingHelper = {
             productsSubtotal += totalProdPrice;
             mattressesSubtotal += totalMatPrice;
 
-            const tier = prod ? (prod.discount_tier || 'tam') : 'tam';
-            if (tier === 'tam') tamEligibleTotal += lineTotal;
-            else if (tier === 'yari') yariEligibleTotal += lineTotal;
+            const tier = this.normalizeTier(prod ? prod.discount_tier : 'tam');
+            if (tier === 'tam') {
+                hasTamProduct = true;
+            } else if (tier === 'yari') {
+                hasYariProduct = true;
+                yariOnlyTotal += lineTotal;
+            }
 
             calculatedItems.push({
                 cart_item_id: item.cart_item_id,
@@ -100,11 +117,16 @@ const PricingHelper = {
         if (subtotal >= 50000) {
             isSpecialOffer = true;
             totalDiscount = 0;
+        } else if (hasTamProduct) {
+            // Sepette normal ('tam') indirim hakki olan urun varsa, indirimsiz urunler dahil tum sepet normal bolge indiriminden yararlanir
+            totalDiscount = this.getBracketDiscount('tam', subtotal, province, district, brackets);
+        } else if (hasYariProduct) {
+            // Sepette normal ('tam') urun yoksa: 20.000 TL altinda 'yari' (500 TL) indirimi, 20.000 TL ve uzerinde normal ('tam') 1.400 TL+ indirimi uygulanir
+            const baseForYari = subtotal >= 20000 ? subtotal : yariOnlyTotal;
+            totalDiscount = this.getBracketDiscount('yari', baseForYari, province, district, brackets);
         } else {
-            // Indirimsiz ('yok') urunler bareme dahil edilmez; indirim uygulanabilen urunler kendi bolge kademesinden indirim alir
-            const tamDisc = this.getBracketDiscount('tam', tamEligibleTotal, province, district, brackets);
-            const yariDisc = this.getBracketDiscount('yari', yariEligibleTotal, province, district, brackets);
-            totalDiscount = tamDisc + yariDisc;
+            // Sepette sadece 'Indirim Yok' urunler varsa indirim 0 TL'dir
+            totalDiscount = 0;
         }
 
         return {
