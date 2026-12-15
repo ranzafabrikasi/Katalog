@@ -302,7 +302,14 @@ const App = {
         document.getElementById('sticky-bar-summary').textContent = `${this.selectedLocation.province} / ${this.selectedLocation.district} • ${qName}${mText}`;
 
         const priceEl = document.getElementById('sticky-total-price');
-        if (breakdown.discount > 0) {
+        if (breakdown.isSpecialOffer) {
+            priceEl.innerHTML = `
+                <div class="text-right">
+                    <span class="inline-block bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md mb-0.5">🎁 Size Özel İndirim Teklifi Al</span>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-red-600">${PricingHelper.formatTRY(breakdown.subtotal)}</div>
+                </div>
+            `;
+        } else if (breakdown.discount > 0) {
             priceEl.innerHTML = `
                 <div class="text-right">
                     <div class="flex items-center justify-end gap-1.5 mb-0.5">

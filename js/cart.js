@@ -105,3 +105,29 @@ const CartManager = {
     },
     openWhatsAppUrl(message) { const phone = (App.siteSettings?.whatsapp_number || '905550000000').replace(/\D/g, ''); window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank'); }
 };
+// --- 50.000 TL VE ÜZERİ SİZE ÖZEL İNDİRİM TEKLİFİ AL DÜZENLEMESİ ---
+(function() {
+    const origRefresh = CartManager.refreshAndRender.bind(CartManager);
+    CartManager.refreshAndRender = async function() {
+        await origRefresh();
+        if (!this.lastSummary) return;
+        const discRow = document.getElementById('summary-discount-row');
+        const waBtn = document.getElementById('whatsapp-cart-order-btn');
+        if (this.lastSummary.is_special_offer || Number(this.lastSummary.subtotal) >= 50000) {
+            if (discRow) {
+                discRow.classList.remove('hidden');
+                discRow.innerHTML = `<span class="text-amber-800">50.000 TL+ Sepet Avantajı:</span><span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold px-2 py-0.5 rounded-md">Size Özel İndirim Teklifi Al</span>`;
+            }
+            if (waBtn) {
+                waBtn.innerHTML = `<i class="fa-brands fa-whatsapp text-lg"></i><span>Size Özel İndirim Teklifi Al</span>`;
+            }
+        } else {
+            if (discRow && Number(this.lastSummary.total_discount) > 0) {
+                discRow.innerHTML = `<span>Sepet İndirimi:</span><span id="summary-discount">-${PricingHelper.formatTRY(this.lastSummary.total_discount)}</span>`;
+            }
+            if (waBtn) {
+                waBtn.innerHTML = `<i class="fa-brands fa-whatsapp text-lg"></i><span>WhatsApp'tan Sipariş Ver</span>`;
+            }
+        }
+    };
+})();

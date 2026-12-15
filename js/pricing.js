@@ -26,13 +26,16 @@
         const subtotal = basePrice + mattressTotal;
         const tier = product.discount_tier || 'tam';
         let discount = 0;
+        let isSpecialOffer = false;
 
-        if (tier !== 'yok' && subtotal >= 10000 && Array.isArray(brackets)) {
+        if (subtotal >= 50000) {
+            isSpecialOffer = true;
+            discount = 0;
+        } else if (tier !== 'yok' && subtotal >= 10000 && Array.isArray(brackets)) {
             const regionCode = this.getRegionCode(province, district);
             const br = brackets.find(b => b.tier === tier && b.region_code === regionCode);
             if (br) {
-                if (subtotal >= 50000) discount = Number(br.d_50_plus || 0);
-                else if (subtotal >= 40000) discount = Number(br.d_40_50 || 0);
+                if (subtotal >= 40000) discount = Number(br.d_40_50 || 0);
                 else if (subtotal >= 30000) discount = Number(br.d_30_40 || 0);
                 else if (subtotal >= 20000) discount = Number(br.d_20_30 || 0);
                 else if (subtotal >= 10000) discount = Number(br.d_10_20 || 0);
@@ -42,6 +45,7 @@
         return {
             subtotal,
             discount,
+            isSpecialOffer,
             finalTotal: Math.max(0, subtotal - discount)
         };
     },
