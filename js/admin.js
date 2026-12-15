@@ -282,16 +282,21 @@ async function saveAllDiscountBrackets() {
     const rows = [];
     ['tam','dusuk'].forEach(tier => ['istanbul','yakin','sehir_disi','uzak'].forEach(code => {
         rows.push({
-            tier, region_code: code,
-            d_10_20: Number(document.getElementById(`db-${tier}-${code}-10`).value) || 0,
-            d_20_30: Number(document.getElementById(`db-${tier}-${code}-20`).value) || 0,
-            d_30_40: Number(document.getElementById(`db-${tier}-${code}-30`).value) || 0,
-            d_40_50: Number(document.getElementById(`db-${tier}-${code}-40`).value) || 0,
-            d_50_plus: Number(document.getElementById(`db-${tier}-${code}-50`).value) || 0
+            tier,
+            region_code: code,
+            d_10_20: Number(document.getElementById(`db-${tier}-${code}-10`)?.value) || 0,
+            d_20_30: Number(document.getElementById(`db-${tier}-${code}-20`)?.value) || 0,
+            d_30_40: Number(document.getElementById(`db-${tier}-${code}-30`)?.value) || 0,
+            d_40_50: Number(document.getElementById(`db-${tier}-${code}-40`)?.value) || 0,
+            d_50_plus: Number(document.getElementById(`db-${tier}-${code}-50`)?.value) || 0
         });
     }));
-    await adminSupabase.from('discount_brackets').upsert(rows, { onConflict: 'tier,region_code' });
-    adminToast('5 kademeli indirim tutarları kaydedildi!');
+    const { error } = await adminSupabase.from('discount_brackets').upsert(rows, { onConflict: 'tier,region_code' });
+    if (error) {
+        adminToast('Kayıt hatası: ' + error.message, 'error');
+        return;
+    }
+    adminToast('5 kademeli indirim tutarları başarıyla kaydedildi!');
 }
 
 // GITHUB GALERİ SEÇİCİ

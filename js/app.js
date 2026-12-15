@@ -1,6 +1,6 @@
-﻿const App = {
+const App = {
     LOC_STORAGE_KEY: 'rf_selected_location_v1',
-    selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [],
+    selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [], discountBrackets: [], locationRegionMap: {},
     activeCategory: null, activeProduct: null,
     detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1 },
 
@@ -80,12 +80,17 @@
     },
 
     async loadGeneralData() {
-        const [settings, categories, videos, reviews] = await Promise.all([
+        const [settings, categories, videos, reviews, brackets, locRows] = await Promise.all([
             DatabaseService.getSiteSettings(),
             DatabaseService.getCategories(),
             DatabaseService.getInstagramVideos(),
-            DatabaseService.getCustomerReviews()
+            DatabaseService.getCustomerReviews(),
+            DatabaseService.getDiscountBrackets(),
+            supabaseClient.from('location_regions').select('*').then(r => r.data || [])
         ]);
+        this.discountBrackets = brackets || [];
+        this.locationRegionMap = {};
+        (locRows || []).forEach(r => { this.locationRegionMap[`${r.province}_${r.district}`] = r.region_code; });
         this.siteSettings = settings;
         this.categories = categories || [];
 
@@ -284,11 +289,32 @@
             mDetails.classList.remove('hidden');
             document.getElementById('mat-qty-val').textContent = s.mattressQty;
         }
-        const total = PricingHelper.calculateCardLivePrice(this.activeProduct, this.mattresses, s);
+        const breakdown = PricingHelper.calculateDetailBreakdown(
+            this.activeProduct,
+            this.mattresses,
+            s,
+            this.selectedLocation.province,
+            this.selectedLocation.district,
+            this.discountBrackets
+        );
         const qName = s.qualityIndex === 1 ? this.activeProduct.quality_1_name : this.activeProduct.quality_2_name;
         const mText = s.wantsMattress ? ` • ${s.mattressQty} Yataklı` : ' • Yataksız';
         document.getElementById('sticky-bar-summary').textContent = `${this.selectedLocation.province} / ${this.selectedLocation.district} • ${qName}${mText}`;
-        document.getElementById('sticky-total-price').textContent = PricingHelper.formatTRY(total);
+
+        const priceEl = document.getElementById('sticky-total-price');
+        if (breakdown.discount > 0) {
+            priceEl.innerHTML = `
+                <div class="text-right">
+                    <div class="flex items-center justify-end gap-1.5 mb-0.5">
+                        <span class="text-xs font-semibold text-slate-400 line-through">${PricingHelper.formatTRY(breakdown.subtotal)}</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2 py-0.5 rounded-md">-${PricingHelper.formatTRY(breakdown.discount)} İndirim</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-red-600">${PricingHelper.formatTRY(breakdown.finalTotal)}</div>
+                </div>
+            `;
+        } else {
+            priceEl.textContent = PricingHelper.formatTRY(breakdown.finalTotal);
+        }
     },
 
     renderInstagramVideos(videos) {

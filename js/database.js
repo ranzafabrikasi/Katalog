@@ -1,5 +1,9 @@
 const supabaseClient = window.supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY);
 const DatabaseService = {
+    async getDiscountBrackets() {
+        const { data } = await supabaseClient.from('discount_brackets').select('*');
+        return data || [];
+    },
     async getSiteSettings() {
         const { data, error } = await supabaseClient.from('site_settings').select('value').eq('key', 'general').single();
         return error ? null : data.value;
