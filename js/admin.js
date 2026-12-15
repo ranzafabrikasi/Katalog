@@ -336,3 +336,33 @@ document.getElementById('confirm-media-selection-btn').addEventListener('click',
 });
 
 document.addEventListener('DOMContentLoaded', checkAuth);
+// --- KESİN İNDİRİM KAYDETME VE OKUMA DÜZELTMESİ ---
+window.saveAllDiscountBrackets = async function() {
+    const rows = [];
+    ['tam','dusuk'].forEach(tier => ['istanbul','yakin','sehir_disi','uzak'].forEach(code => {
+        rows.push({
+            tier: tier,
+            region_code: code,
+            d_10_20: Number(document.getElementById(`db-${tier}-${code}-10`)?.value) || 0,
+            d_20_30: Number(document.getElementById(`db-${tier}-${code}-20`)?.value) || 0,
+            d_30_40: Number(document.getElementById(`db-${tier}-${code}-30`)?.value) || 0,
+            d_40_50: Number(document.getElementById(`db-${tier}-${code}-40`)?.value) || 0,
+            d_50_plus: Number(document.getElementById(`db-${tier}-${code}-50`)?.value) || 0
+        });
+    }));
+
+    const { data, error } = await adminSupabase
+        .from('discount_brackets')
+        .upsert(rows, { onConflict: 'tier,region_code' })
+        .select();
+
+    if (error) {
+        alert('KAYIT HATASI: ' + error.message + '\nDetay: ' + (error.details || ''));
+        return;
+    }
+    if (!data || data.length === 0) {
+        alert('UYARI: Veritabanı satırları güncellemedi! Supabase SQL iznini kontrol edin.');
+        return;
+    }
+    adminToast('5 kademeli indirim tutarları veritabanına işlendi!');
+};
