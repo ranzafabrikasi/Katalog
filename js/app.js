@@ -1,12 +1,7 @@
-const App = {
+﻿const App = {
     LOC_STORAGE_KEY: 'rf_selected_location_v1',
-    selectedLocation: null,
-    siteSettings: null,
-    categories: [],
-    products: [],
-    mattresses: [],
-    activeCategory: null,
-    activeProduct: null,
+    selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [],
+    activeCategory: null, activeProduct: null,
     detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1 },
 
     async init() {
@@ -33,7 +28,6 @@ const App = {
         document.getElementById('categories-section').classList.add('hidden');
         document.getElementById('product-list-section').classList.add('hidden');
         document.getElementById('product-detail-section').classList.add('hidden');
-        document.getElementById('sticky-order-bar').classList.add('hidden');
 
         if (name === 'location') {
             document.getElementById('sticky-location-bar').classList.add('hidden');
@@ -42,10 +36,7 @@ const App = {
             document.getElementById('sticky-location-bar').classList.remove('hidden');
             if (name === 'categories') document.getElementById('categories-section').classList.remove('hidden');
             if (name === 'list') document.getElementById('product-list-section').classList.remove('hidden');
-            if (name === 'detail') {
-                document.getElementById('product-detail-section').classList.remove('hidden');
-                document.getElementById('sticky-order-bar').classList.remove('hidden');
-            }
+            if (name === 'detail') document.getElementById('product-detail-section').classList.remove('hidden');
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -66,12 +57,12 @@ const App = {
             distSelect.innerHTML = '';
             if (!prov || !TURKEY_LOCATIONS[prov]) {
                 distSelect.disabled = true;
-                distSelect.className = "w-full bg-slate-100 border-2 border-slate-300 text-slate-500 text-xl font-extrabold rounded-2xl p-4 pr-12 shadow-sm cursor-not-allowed transition";
-                distSelect.innerHTML = '<option value="">Önce Yukarıdan İl Seçiniz</option>';
+                distSelect.className = "w-full bg-slate-100 border border-slate-200 text-slate-400 text-sm font-semibold rounded-xl p-3 pr-10 cursor-not-allowed";
+                distSelect.innerHTML = '<option value="">Önce İl Seçiniz</option>';
                 return;
             }
             distSelect.disabled = false;
-            distSelect.className = "w-full bg-slate-50 border-2 border-slate-500 focus:border-slate-900 focus:bg-white text-slate-900 text-xl font-extrabold rounded-2xl p-4 pr-12 shadow-sm cursor-pointer transition";
+            distSelect.className = "w-full bg-slate-50 border border-slate-300 focus:border-slate-900 focus:bg-white text-slate-900 text-sm font-semibold rounded-xl p-3 pr-10 cursor-pointer";
             distSelect.innerHTML = `<option value="">-- ${prov} İlçesini Seçin --</option>`;
             TURKEY_LOCATIONS[prov].forEach(d => {
                 const opt = document.createElement('option');
@@ -82,17 +73,12 @@ const App = {
         distSelect.addEventListener('change', () => errBox.classList.add('hidden'));
 
         document.getElementById('show-categories-btn').addEventListener('click', async () => {
-            if (!citySelect.value || !distSelect.value) {
-                errBox.classList.remove('hidden');
-                return;
-            }
+            if (!citySelect.value || !distSelect.value) { errBox.classList.remove('hidden'); return; }
             await this.applyLocation(citySelect.value, distSelect.value, true);
         });
 
         document.getElementById('change-location-btn').addEventListener('click', () => this.showScreen('location'));
-        document.getElementById('brand-logo-btn').addEventListener('click', () => {
-            if (this.selectedLocation) this.showScreen('categories');
-        });
+        document.getElementById('brand-logo-btn').addEventListener('click', () => { if (this.selectedLocation) this.showScreen('categories'); });
         document.getElementById('back-to-categories-btn').addEventListener('click', () => this.showScreen('categories'));
         document.getElementById('back-to-models-btn').addEventListener('click', () => this.showScreen('list'));
     },
@@ -121,7 +107,7 @@ const App = {
             }
             if (settings.trust_badges && Array.isArray(settings.trust_badges)) {
                 document.getElementById('trust-badges-bar').innerHTML = settings.trust_badges.map(b =>
-                    `<span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 text-emerald-950 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-xl">✅ ${b}</span>`
+                    `<span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[11px] px-2.5 py-1 rounded-lg">✓ ${b}</span>`
                 ).join('');
             }
         }
@@ -150,10 +136,11 @@ const App = {
         }
     },
 
+    // KATEGORİ KARTLARI (4'lü Yan Yana Izgara)
     renderCategoriesGrid() {
         const grid = document.getElementById('categories-grid');
         if (!this.categories.length) {
-            grid.innerHTML = '<div class="col-span-full bg-white border-2 border-slate-300 rounded-2xl p-8 text-center font-bold text-slate-600">Henüz kategori eklenmemiş.</div>';
+            grid.innerHTML = '<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500">Henüz kategori eklenmemiş.</div>';
             return;
         }
         grid.innerHTML = '';
@@ -163,30 +150,34 @@ const App = {
             const minPrice = catProducts.length > 0 ? Math.min(...catProducts.map(p => Number(p.price_q1))) : 0;
 
             const card = document.createElement('div');
-            card.className = "bg-white border-4 border-slate-900 rounded-3xl p-5 sm:p-6 shadow-xl hover:bg-amber-50/40 transition cursor-pointer flex flex-col justify-between btn-press";
+            card.className = "bg-white border border-slate-200 hover:border-slate-900 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between group";
             card.innerHTML = `
                 <div>
-                    <div class="relative mb-4 bg-slate-100 rounded-2xl overflow-hidden h-56 sm:h-64 flex items-center justify-center border-2 border-slate-200">
-                        <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow">
-                            ${catProducts.length} MODEL MEVCUT
+                    <div class="relative bg-slate-100 aspect-[3/4] overflow-hidden flex items-center justify-center">
+                        <span class="absolute top-2.5 left-2.5 bg-slate-900/85 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg z-10">
+                            ${catProducts.length} Model
                         </span>
-                        <img src="${coverImg}" alt="${cat.name}" class="w-full h-full object-contain" onerror="this.style.display='none'">
+                        <img src="${coverImg}" alt="${cat.name}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
                     </div>
-                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">${cat.name}</h3>
-                    <p class="text-base sm:text-lg font-bold text-slate-600 mb-4">
-                        ${minPrice > 0 ? `${this.selectedLocation.province} Teslim Başlangıç: <span class="text-red-700 font-black">${PricingHelper.formatTRY(minPrice)}</span>` : 'Kapınıza Teslim & Ücretsiz Kurulum'}
-                    </p>
+                    <div class="p-3.5 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${cat.name}</h3>
+                        <p class="text-xs text-slate-500 mt-1">
+                            ${minPrice > 0 ? `Başlangıç: <strong class="text-red-600">${PricingHelper.formatTRY(minPrice)}</strong>` : 'Modelleri İncele'}
+                        </p>
+                    </div>
                 </div>
-                <button type="button" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-xl py-4 px-5 rounded-2xl shadow flex items-center justify-center gap-3">
-                    <span>Modelleri Gör</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
+                <div class="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                    <div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl text-center transition">
+                        Modelleri Gör →
+                    </div>
+                </div>
             `;
             card.addEventListener('click', () => this.openCategoryList(cat));
             grid.appendChild(card);
         });
     },
 
+    // KATEGORİ İÇİ ÜRÜN LİSTESİ (Masaüstünde 4 Yan Yana, Mobilde 2 Yan Yana)
     openCategoryList(cat) {
         this.activeCategory = cat;
         document.getElementById('selected-category-title').textContent = cat.name;
@@ -194,7 +185,7 @@ const App = {
         const list = this.products.filter(p => p.category_id === cat.id);
 
         if (!list.length) {
-            grid.innerHTML = '<div class="col-span-full bg-white border-2 border-slate-300 rounded-2xl p-8 text-center font-bold text-slate-600">Bu kategoride henüz ürün bulunmuyor.</div>';
+            grid.innerHTML = '<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500">Bu kategoride henüz ürün bulunmuyor.</div>';
             this.showScreen('list');
             return;
         }
@@ -203,27 +194,28 @@ const App = {
         list.forEach(prod => {
             const img = (prod.images && prod.images[0]) ? prod.images[0] : 'gorseller/logo/logo.png';
             const card = document.createElement('div');
-            card.className = "bg-white border-4 border-slate-300 hover:border-slate-900 rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col justify-between transition cursor-pointer btn-press";
+            card.className = "bg-white border border-slate-200 hover:border-slate-900 rounded-2xl overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between transition cursor-pointer group";
             card.innerHTML = `
                 <div>
-                    <div class="relative mb-4 bg-slate-100 rounded-2xl overflow-hidden h-64 sm:h-72 flex items-center justify-center border-2 border-slate-200">
-                        <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow">
-                            ÜCRETSİZ KURULUM
+                    <div class="relative bg-slate-50 aspect-[3/4] overflow-hidden flex items-center justify-center border-b border-slate-100">
+                        <span class="absolute top-2 left-2 bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-md z-10">
+                            Kurulum Dahil
                         </span>
-                        <img src="${img}" alt="${prod.name}" class="w-full h-full object-contain" onerror="this.style.display='none'">
+                        <img src="${img}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
                     </div>
-                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">${prod.name}</h3>
-                    <p class="text-base font-bold text-slate-600 mb-4">${prod.quality_1_name} / ${prod.quality_2_name} Seçenekli</p>
+                    <div class="p-3 sm:p-4">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 line-clamp-2 leading-snug">${prod.name}</h3>
+                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${prod.quality_1_name} / ${prod.quality_2_name}</p>
+                    </div>
                 </div>
-                <div>
-                    <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4 text-center mb-4">
-                        <span class="block text-sm font-extrabold text-slate-800">${this.selectedLocation.province} Teslim & Kurulum Dahil:</span>
-                        <span class="block text-3xl sm:text-4xl font-black text-red-700 mt-0.5">${PricingHelper.formatTRY(prod.price_q1)}</span>
+                <div class="px-3 pb-3 sm:px-4 sm:pb-4 pt-1">
+                    <div class="mb-2.5">
+                        <span class="block text-[10px] text-slate-400 font-medium">${this.selectedLocation.province} Teslim Net:</span>
+                        <span class="text-base sm:text-lg font-extrabold text-red-600">${PricingHelper.formatTRY(prod.price_q1)}</span>
                     </div>
-                    <button type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xl py-4 px-5 rounded-2xl shadow-md border-b-4 border-emerald-800 flex items-center justify-center gap-2">
-                        <span>İncele & Seçenekleri Gör</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
+                    <div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl text-center transition">
+                        İncele & Seç
+                    </div>
                 </div>
             `;
             card.addEventListener('click', () => this.openProductDetail(prod));
@@ -232,26 +224,21 @@ const App = {
         this.showScreen('list');
     },
 
+    // ÜRÜN DETAY SAYFASI
     openProductDetail(prod) {
         this.activeProduct = prod;
-        this.detailState = {
-            qualityIndex: 1,
-            wantsMattress: false,
-            mattressId: this.mattresses[0]?.id || '',
-            mattressQty: 1
-        };
+        this.detailState = { qualityIndex: 1, wantsMattress: false, mattressId: this.mattresses[0]?.id || '', mattressQty: 1 };
 
         document.getElementById('detail-product-name').textContent = prod.name;
         document.getElementById('detail-delivery').textContent = `${this.selectedLocation.province} (${this.selectedLocation.district}) adresinize kendi ekibimiz getirir ve ücretsiz kurar.`;
 
-        // Galeri
         const images = (prod.images && prod.images.length) ? prod.images : ['gorseller/logo/logo.png'];
         const carousel = document.getElementById('color-carousel');
         carousel.innerHTML = images.map((img, idx) => `
-            <div class="w-full shrink-0 snap-center p-2 flex items-center justify-center bg-white">
-                <div class="relative w-full h-72 sm:h-96 flex items-center justify-center">
+            <div class="w-full shrink-0 snap-center flex items-center justify-center bg-white">
+                <div class="relative w-full aspect-[3/4] max-h-[480px] flex items-center justify-center p-2">
                     <img src="${img}" alt="${prod.name}" class="max-h-full max-w-full object-contain cursor-zoom-in" onclick='GalleryManager.openLightbox(${JSON.stringify(images)}, ${idx})'>
-                    <span class="absolute bottom-2 right-2 bg-slate-900/85 text-white font-black text-xs px-3 py-1 rounded-lg">${idx + 1} / ${images.length}</span>
+                    <span class="absolute bottom-2.5 right-2.5 bg-slate-900/80 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg">${idx + 1} / ${images.length}</span>
                 </div>
             </div>
         `).join('');
@@ -260,7 +247,6 @@ const App = {
         document.getElementById('carousel-prev-btn').onclick = () => carousel.scrollBy({ left: -carousel.clientWidth, behavior: 'smooth' });
         document.getElementById('carousel-next-btn').onclick = () => carousel.scrollBy({ left: carousel.clientWidth, behavior: 'smooth' });
 
-        // Kalite Seçenekleri
         document.getElementById('q1-title').textContent = prod.quality_1_name;
         document.getElementById('q1-desc').textContent = prod.quality_1_desc || '1. sınıf malzeme kalitesi.';
         document.getElementById('q1-price-badge').textContent = PricingHelper.formatTRY(prod.price_q1);
@@ -272,7 +258,6 @@ const App = {
         document.getElementById('quality-1-btn').onclick = () => { this.detailState.qualityIndex = 1; this.syncDetailUI(); };
         document.getElementById('quality-2-btn').onclick = () => { this.detailState.qualityIndex = 2; this.syncDetailUI(); };
 
-        // Yatak Seçenekleri
         const matSec = document.getElementById('mattress-option-section');
         if (this.mattresses.length > 0) {
             matSec.classList.remove('hidden');
@@ -288,7 +273,6 @@ const App = {
             matSec.classList.add('hidden');
         }
 
-        // Sepet ve WhatsApp Butonları
         document.getElementById('detail-add-cart-btn').onclick = () => {
             const mat = this.mattresses.find(m => m.id === this.detailState.mattressId);
             CartManager.addItem(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty);
@@ -304,34 +288,31 @@ const App = {
 
     syncDetailUI() {
         const s = this.detailState;
-        const q1Btn = document.getElementById('quality-1-btn');
-        const q2Btn = document.getElementById('quality-2-btn');
+        const q1Btn = document.getElementById('quality-1-btn'), q2Btn = document.getElementById('quality-2-btn');
         if (s.qualityIndex === 1) {
-            q1Btn.className = "text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('q1-icon').className = "fa-solid fa-circle-check text-3xl text-emerald-600";
-            q2Btn.className = "text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('q2-icon').className = "fa-regular fa-circle text-3xl text-slate-400";
+            q1Btn.className = "text-left p-3.5 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer";
+            document.getElementById('q1-icon').className = "fa-solid fa-circle-check text-emerald-600 text-base";
+            q2Btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer";
+            document.getElementById('q2-icon').className = "fa-regular fa-circle text-slate-300 text-base";
         } else {
-            q2Btn.className = "text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('q2-icon').className = "fa-solid fa-circle-check text-3xl text-emerald-600";
-            q1Btn.className = "text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('q1-icon').className = "fa-regular fa-circle text-3xl text-slate-400";
+            q2Btn.className = "text-left p-3.5 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer";
+            document.getElementById('q2-icon').className = "fa-solid fa-circle-check text-emerald-600 text-base";
+            q1Btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer";
+            document.getElementById('q1-icon').className = "fa-regular fa-circle text-slate-300 text-base";
         }
 
-        const mNo = document.getElementById('mattress-no-btn');
-        const mYes = document.getElementById('mattress-yes-btn');
-        const mDetails = document.getElementById('mattress-picker-details');
+        const mNo = document.getElementById('mattress-no-btn'), mYes = document.getElementById('mattress-yes-btn'), mDetails = document.getElementById('mattress-picker-details');
         if (!s.wantsMattress) {
-            mNo.className = "text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('mattress-no-icon').className = "fa-solid fa-circle-check text-3xl text-emerald-600";
-            mYes.className = "text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('mattress-yes-icon').className = "fa-regular fa-circle text-3xl text-slate-400";
+            mNo.className = "text-left p-3 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer";
+            document.getElementById('mattress-no-icon').className = "fa-solid fa-circle-check text-emerald-600";
+            mYes.className = "text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer";
+            document.getElementById('mattress-yes-icon').className = "fa-regular fa-circle text-slate-300";
             mDetails.classList.add('hidden');
         } else {
-            mYes.className = "text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('mattress-yes-icon').className = "fa-solid fa-circle-check text-3xl text-emerald-600";
-            mNo.className = "text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between";
-            document.getElementById('mattress-no-icon').className = "fa-regular fa-circle text-3xl text-slate-400";
+            mYes.className = "text-left p-3 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer";
+            document.getElementById('mattress-yes-icon').className = "fa-solid fa-circle-check text-emerald-600";
+            mNo.className = "text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer";
+            document.getElementById('mattress-no-icon').className = "fa-regular fa-circle text-slate-300";
             mDetails.classList.remove('hidden');
             document.getElementById('mat-qty-val').textContent = s.mattressQty;
         }
@@ -343,23 +324,16 @@ const App = {
         document.getElementById('sticky-total-price').textContent = PricingHelper.formatTRY(total);
     },
 
-    // DİREKT SİTE İÇİNDE AÇILAN INSTAGRAM REELS & MP4 VİDEOLAR
     renderInstagramVideos(videos) {
-        const sec = document.getElementById('videos-section');
-        const track = document.getElementById('videos-track');
+        const sec = document.getElementById('videos-section'), track = document.getElementById('videos-track');
         if (!videos || !videos.length) { sec.classList.add('hidden'); return; }
         sec.classList.remove('hidden');
-
         track.innerHTML = videos.map(v => `
-            <div class="w-64 sm:w-72 shrink-0 snap-start bg-slate-900 rounded-2xl overflow-hidden border-2 border-slate-800 relative" style="aspect-ratio:9/16;" id="vid-box-${v.id}">
+            <div class="w-52 sm:w-60 shrink-0 snap-start bg-slate-900 rounded-xl overflow-hidden border border-slate-200 relative" style="aspect-ratio:9/16;" id="vid-box-${v.id}">
                 <button type="button" class="w-full h-full relative cursor-pointer group" onclick='App.playVideoDirect(${JSON.stringify(v)})'>
-                    <img src="${v.cover_url || 'gorseller/logo/logo.png'}" alt="${v.title || 'Video'}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition">
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-16 h-16 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-2xl shadow-xl">
-                            <i class="fa-solid fa-play ml-1"></i>
-                        </div>
-                    </div>
-                    ${v.title ? `<div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black/90 to-transparent text-white font-extrabold text-sm text-left">${v.title}</div>` : ''}
+                    <img src="${v.cover_url || 'gorseller/logo/logo.png'}" alt="${v.title || 'Video'}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition">
+                    <div class="absolute inset-0 flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-white/95 text-slate-950 flex items-center justify-center text-lg shadow-lg"><i class="fa-solid fa-play ml-0.5"></i></div></div>
+                    ${v.title ? `<div class="absolute bottom-0 inset-x-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-white font-semibold text-xs text-left">${v.title}</div>` : ''}
                 </button>
             </div>
         `).join('');
@@ -368,37 +342,26 @@ const App = {
     playVideoDirect(video) {
         const box = document.getElementById(`vid-box-${video.id}`);
         if (!box) return;
-        if (video.video_type === 'mp4') {
-            box.innerHTML = `<video src="${video.video_url}" controls autoplay playsinline class="w-full h-full object-cover"></video>`;
-            return;
-        }
-        // Instagram Reels/Post linkini sayfa içinde iframe embed olarak aç
+        if (video.video_type === 'mp4') { box.innerHTML = `<video src="${video.video_url}" controls autoplay playsinline class="w-full h-full object-cover"></video>`; return; }
         const match = video.video_url.match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
-        if (match && match[1]) {
-            box.innerHTML = `<iframe src="https://www.instagram.com/reel/${match[1]}/embed" class="w-full h-full border-0 bg-white" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
-        } else {
-            const clean = video.video_url.split('?')[0].replace(/\/$/, '');
-            box.innerHTML = `<iframe src="${clean}/embed" class="w-full h-full border-0 bg-white" allowfullscreen></iframe>`;
-        }
+        if (match && match[1]) box.innerHTML = `<iframe src="https://www.instagram.com/reel/${match[1]}/embed" class="w-full h-full border-0 bg-white" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+        else { const clean = video.video_url.split('?')[0].replace(/\/$/, ''); box.innerHTML = `<iframe src="${clean}/embed" class="w-full h-full border-0 bg-white" allowfullscreen></iframe>`; }
     },
 
-    // YAZILI + FOTOĞRAFLI MÜŞTERİ YORUMLARI
     renderCustomerReviews(reviews) {
-        const sec = document.getElementById('reviews-section');
-        const track = document.getElementById('reviews-track');
+        const sec = document.getElementById('reviews-section'), track = document.getElementById('reviews-track');
         if (!reviews || !reviews.length) { sec.classList.add('hidden'); return; }
         sec.classList.remove('hidden');
-
         track.innerHTML = reviews.map(r => `
-            <div class="w-72 sm:w-80 shrink-0 snap-start bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 flex flex-col justify-between shadow-sm">
+            <div class="w-64 sm:w-72 shrink-0 snap-start bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
                 <div>
-                    ${r.image_url ? `<div class="mb-3 rounded-xl overflow-hidden bg-white border border-slate-200 aspect-square cursor-zoom-in" onclick='GalleryManager.openLightbox([${JSON.stringify(r.image_url)}], 0)'><img src="${r.image_url}" class="w-full h-full object-contain" loading="lazy"></div>` : ''}
-                    <div class="text-amber-500 text-sm mb-1.5">★★★★★</div>
-                    ${r.comment_text ? `<p class="text-base font-bold text-slate-800 leading-snug mb-3">"${r.comment_text}"</p>` : ''}
+                    ${r.image_url ? `<div class="mb-2.5 rounded-lg overflow-hidden bg-white border border-slate-100 aspect-square cursor-zoom-in" onclick='GalleryManager.openLightbox([${JSON.stringify(r.image_url)}], 0)'><img src="${r.image_url}" class="w-full h-full object-contain" loading="lazy"></div>` : ''}
+                    <div class="text-amber-400 text-xs mb-1">★★★★★</div>
+                    ${r.comment_text ? `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-2.5">"${r.comment_text}"</p>` : ''}
                 </div>
-                <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-black text-slate-900">
+                <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800">
                     <span>${r.customer_name || 'Doğrulanmış Müşteri'}</span>
-                    ${r.city ? `<span class="text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-lg">${r.city}</span>` : ''}
+                    ${r.city ? `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${r.city}</span>` : ''}
                 </div>
             </div>
         `).join('');
@@ -406,11 +369,8 @@ const App = {
 };
 
 function showToast(msg) {
-    const c = document.getElementById('toast-container');
-    const t = document.createElement('div');
-    t.className = "bg-slate-900 text-white font-extrabold px-5 py-3 rounded-2xl shadow-xl border-2 border-amber-400 text-base";
-    t.textContent = msg;
-    c.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
+    const c = document.getElementById('toast-container'), t = document.createElement('div');
+    t.className = "bg-slate-900 text-white font-semibold px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm";
+    t.textContent = msg; c.appendChild(t); setTimeout(() => t.remove(), 2800);
 }
 document.addEventListener('DOMContentLoaded', () => App.init());
