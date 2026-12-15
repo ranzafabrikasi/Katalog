@@ -144,7 +144,7 @@
     font-size: 13px; font-weight: 700; cursor: pointer;
   }
 
-  /* Tek Linkli Instagram Reels Kartları */
+  /* Site İçi Oynatılan Instagram Reels Kartları */
   .extra-section { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
   .section-head {
     display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
@@ -155,7 +155,7 @@
   }
   .reel-link-card {
     min-width: 165px; max-width: 165px; height: 220px; border-radius: 18px; padding: 16px;
-    background: var(--ig); color: #fff; text-decoration: none; flex-shrink: 0;
+    background: var(--ig); color: #fff; border: none; cursor: pointer; flex-shrink: 0;
     display: flex; flex-direction: column; justify-content: space-between; align-items: center;
     text-align: center; box-shadow: 0 8px 20px rgba(220, 39, 67, 0.22); transition: transform 0.15s;
     position: relative; overflow: hidden;
@@ -172,28 +172,28 @@
   }
   .reel-cta { font-size: 13px; font-weight: 700; line-height: 1.3; }
 
-  /* Fotoğraflı Müşteri Yorumları */
+  /* 1:1 KARE Müşteri Yorumları */
   .reviews-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 8px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 8px;
   }
   .review-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
     display: flex; flex-direction: column;
   }
   .review-photo {
-    width: 100%; height: 185px; object-fit: cover; cursor: zoom-in; background: #f1f5f9;
-    border-bottom: 1px solid var(--border);
+    width: 100%; aspect-ratio: 1 / 1; object-fit: cover; cursor: zoom-in; background: #f1f5f9;
+    border-bottom: 1px solid var(--border); display: block;
   }
-  .review-body { padding: 14px; }
-  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .review-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
   .review-author { font-weight: 700; font-size: 14px; color: var(--primary); }
-  .review-city { font-size: 11px; background: #f1f5f9; padding: 2px 8px; border-radius: 99px; color: var(--muted); }
+  .review-city { font-size: 11px; background: #f1f5f9; padding: 2px 8px; border-radius: 99px; color: var(--muted); white-space: nowrap; }
   .review-stars { color: #f59e0b; font-size: 13px; margin-bottom: 6px; letter-spacing: 1px; }
   .review-text { font-size: 13px; color: #334155; }
 
-  /* Modal (Ürün Detay & Admin & GitHub Galeri) */
+  /* Modal (Ürün Detay, Video Oynatıcı, Admin & GitHub Galeri) */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60;
+    position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 60;
     display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-backdrop.open { display: flex; }
@@ -202,9 +202,22 @@
     border-radius: 20px; padding: 22px; position: relative;
   }
   .modal-close {
-    position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%;
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
     border: none; background: #f1f5f9; font-size: 18px; font-weight: 700; cursor: pointer; z-index: 10;
   }
+  /* Site İçi Instagram Video Oynatıcı Penceresi */
+  .video-player-box {
+    background: #0f172a; width: 100%; max-width: 390px; border-radius: 22px; padding: 14px;
+    position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+  }
+  .video-iframe-wrap {
+    width: 100%; aspect-ratio: 9 / 16; max-height: 76vh; border-radius: 14px; overflow: hidden;
+    background: #000;
+  }
+  .video-iframe-wrap iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+
   /* Ürün Detay 2:3 Galeri Alanı */
   .modal-slider-wrap {
     position: relative; width: 100%; max-width: 340px; aspect-ratio: 2 / 3; margin: 0 auto 14px;
@@ -233,7 +246,7 @@
     font-size: 15px; text-decoration: none; margin-top: 16px; border: none; cursor: pointer;
   }
 
-  /* GitHub Galeri Seçici Grid (2:3 önizlemeli) */
+  /* GitHub Galeri Seçici Grid */
   .gh-gallery-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;
     margin-top: 12px; max-height: 58vh; overflow-y: auto; padding: 4px;
@@ -327,16 +340,16 @@
 
     <main class="grid" id="product-grid"></main>
 
-    <!-- TEK LİNKLİ INSTAGRAM VİDEOLARI BÖLÜMÜ -->
+    <!-- SİTE İÇİ OYNATILAN INSTAGRAM VİDEOLARI BÖLÜMÜ -->
     <section class="extra-section" id="reels-section">
       <div class="section-head">
         <h2>Instagram Ürün & Kurulum Videolarımız</h2>
-        <a id="section-ig-link" href="https://instagram.com" target="_blank" style="font-size:13px; font-weight:700; color:#dc2743; text-decoration:none;">Tüm Videoları Gör →</a>
+        <a id="section-ig-link" href="https://instagram.com" target="_blank" style="font-size:13px; font-weight:700; color:#dc2743; text-decoration:none;">Instagram Sayfamız →</a>
       </div>
       <div class="reels-row" id="reels-container"></div>
     </section>
 
-    <!-- FOTOĞRAFLI MÜŞTERİ YORUMLARI BÖLÜMÜ -->
+    <!-- 1:1 KARE FOTOĞRAFLI MÜŞTERİ YORUMLARI BÖLÜMÜ -->
     <section class="extra-section" id="reviews-section" style="margin-top:26px;">
       <div class="section-head">
         <h2>Müşteri Yorumları & Kurulum Fotoğrafları</h2>
@@ -354,7 +367,15 @@
 <!-- Telefon Önizleme Butonu -->
 <button class="floating-mobile-btn" id="mobile-toggle-btn" onclick="toggleMobilePreview()">📱 Telefon Görünümü</button>
 
-<!-- ÜRÜN DETAY PENCERESİ (2:3 KAYDIRMALI GALERİ + 4 BÖLGELİ MALZEME KALİTESİ + YATAK SEÇİMİ) -->
+<!-- SİTE İÇİ INSTAGRAM VİDEO OYNATICI PENCERESİ -->
+<div class="modal-backdrop" id="video-modal" onclick="closeVideoPlayer()">
+  <div class="video-player-box" onclick="event.stopPropagation()">
+    <button class="modal-close" style="background:rgba(255,255,255,0.9);" onclick="closeVideoPlayer()">×</button>
+    <div class="video-iframe-wrap" id="video-iframe-container"></div>
+  </div>
+</div>
+
+<!-- ÜRÜN DETAY PENCERESİ -->
 <div class="modal-backdrop" id="product-modal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('product-modal')">×</button>
@@ -400,7 +421,7 @@
   </div>
 </div>
 
-<!-- GITHUB GALERİ SEÇİCİ PENCERESİ (gorseller/ KLASÖRÜNÜ CANLI ÇEKER) -->
+<!-- GITHUB GALERİ SEÇİCİ PENCERESİ -->
 <div class="modal-backdrop" id="gh-gallery-modal" style="z-index:80;">
   <div class="modal-box" style="max-width:680px;">
     <button class="modal-close" onclick="closeModal('gh-gallery-modal')">×</button>
@@ -423,7 +444,7 @@
 
 <!-- FOTOĞRAF BÜYÜTME PENCERESİ -->
 <div class="modal-backdrop" id="photo-modal" onclick="closeModal('photo-modal')">
-  <div class="modal-box" style="max-width:640px; padding:10px; background:#0f172a;">
+  <div class="modal-box" style="max-width:560px; padding:10px; background:#0f172a;">
     <button class="modal-close" onclick="closeModal('photo-modal')">×</button>
     <img id="zoomed-photo" src="" style="width:100%; border-radius:12px; display:block;">
   </div>
@@ -476,13 +497,13 @@
     </div>
 
     <div class="admin-item">
-      <div style="font-weight:700; font-size:13px; margin-bottom:4px;">Instagram Videoları (Sadece Video Linkini Yapıştırın)</div>
+      <div style="font-weight:700; font-size:13px; margin-bottom:4px;">Instagram Videoları (Site İçinde Oynatılır - Sadece Reels Linkini Yapıştırın)</div>
       <textarea rows="3" id="cfg-reels" placeholder="https://www.instagram.com/reel/..."></textarea>
     </div>
 
     <div class="admin-item">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-        <span style="font-weight:700; font-size:13px;">Fotoğraflı Müşteri Yorumları</span>
+        <span style="font-weight:700; font-size:13px;">Kare Fotoğraflı Müşteri Yorumları</span>
         <button type="button" class="btn-sm btn-gallery" onclick="openGitHubGallery('review')">🖼️ GitHub Galerisinden Foto Seç</button>
       </div>
       <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Her satıra: <b>Müşteri Adı | Şehir | Yorum Metni | gorseller/dosya.jpg</b></div>
@@ -556,8 +577,8 @@ const DEFAULT_STATE = {
     4: { standard: 2500, low: 1250, under20k: 1500 }
   },
   reels: [
-    "https://www.instagram.com/",
-    "https://www.instagram.com/"
+    "https://www.instagram.com/reel/C0000000001/",
+    "https://www.instagram.com/reel/C0000000002/"
   ],
   reviews: [
     {
@@ -662,7 +683,7 @@ const DEFAULT_STATE = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem("rf_catalog_state_v6")) || DEFAULT_STATE;
+let state = JSON.parse(localStorage.getItem("rf_catalog_state_v7")) || DEFAULT_STATE;
 let selectedCity = localStorage.getItem("rf_selected_city") || "";
 let selectedDistrict = localStorage.getItem("rf_selected_district") || "";
 let activeCategory = CATEGORIES[0];
@@ -672,8 +693,7 @@ let currentMaterialIdx = 0;
 let currentMattressCount = 0;
 let cardSlideIndices = {};
 
-// GitHub Galeri Seçici Değişkenleri
-let ghGalleryTarget = null; // 'review' veya ürün index numarası (0, 1, ...)
+let ghGalleryTarget = null;
 let ghGalleryCache = [];
 let ghSelectedPaths = new Set();
 
@@ -732,7 +752,6 @@ function getCurrentRegion() {
   return (CITIES_DATA[selectedCity] ? CITIES_DATA[selectedCity].region : 1);
 }
 
-// 4 Bölge + 4 Bölgeli Malzeme Kalitesi + Yatak + Özel İndirim Hesaplama Motoru
 function calculateProductPricing(product, mattressCount = 0, materialIdx = 0) {
   const reg = getCurrentRegion();
   const base = Number(product.regionPrices[reg] || 0);
@@ -878,6 +897,15 @@ function stepCardSlide(e, prodId, dir) {
   }
 }
 
+/* --- SİTE İÇİ INSTAGRAM VİDEO OYNATICI --- */
+function getInstagramEmbedUrl(rawUrl) {
+  const match = (rawUrl || "").match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+  if (match && match[1]) {
+    return `https://www.instagram.com/reel/${match[1]}/embed/`;
+  }
+  return "";
+}
+
 function renderReels() {
   const sec = document.getElementById("reels-section");
   const cont = document.getElementById("reels-container");
@@ -888,14 +916,31 @@ function renderReels() {
   }
   sec.style.display = "block";
   cont.innerHTML = list.map((url, idx) => `
-    <a class="reel-link-card" href="${url}" target="_blank" rel="noopener">
-      <span class="reel-top-tag">Instagram Reels #${idx + 1}</span>
+    <button type="button" class="reel-link-card" onclick="openVideoPlayer('${url.replace(/'/g, "\\'")}')">
+      <span class="reel-top-tag">Video #${idx + 1}</span>
       <div class="reel-play-circle">▶</div>
-      <div class="reel-cta">Kurulum & Ürün Videosunu İzle</div>
-    </a>
+      <div class="reel-cta">Tıkla & Burada İzle</div>
+    </button>
   `).join("");
 }
 
+function openVideoPlayer(url) {
+  const embedUrl = getInstagramEmbedUrl(url);
+  if (!embedUrl) {
+    window.open(url, "_blank");
+    return;
+  }
+  const container = document.getElementById("video-iframe-container");
+  container.innerHTML = `<iframe src="${embedUrl}" allowtransparency="true" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>`;
+  document.getElementById("video-modal").classList.add("open");
+}
+
+function closeVideoPlayer() {
+  document.getElementById("video-iframe-container").innerHTML = "";
+  closeModal("video-modal");
+}
+
+/* --- 1:1 KARE MÜŞTERİ YORUMLARI --- */
 function renderReviews() {
   const sec = document.getElementById("reviews-section");
   const cont = document.getElementById("reviews-container");
@@ -909,11 +954,13 @@ function renderReviews() {
     <div class="review-card">
       ${rev.photo ? `<img class="review-photo" src="${rev.photo}" alt="Müşteri Kurulum Fotoğrafı" onclick="openPhotoZoom('${rev.photo}')">` : ""}
       <div class="review-body">
-        <div class="review-top">
-          <span class="review-author">${rev.author}</span>
-          <span class="review-city">${rev.city}</span>
+        <div>
+          <div class="review-top">
+            <span class="review-author">${rev.author}</span>
+            <span class="review-city">${rev.city}</span>
+          </div>
+          <div class="review-stars">★★★★★</div>
         </div>
-        <div class="review-stars">★★★★★</div>
         <div class="review-text">${rev.text}</div>
       </div>
     </div>
@@ -1097,9 +1144,7 @@ async function loadGitHubGallery(forceRefresh = false) {
 
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/contents/gorseller?t=${Date.now()}`);
-    if (!res.ok) {
-      throw new Error("Klasör bulunamadı");
-    }
+    if (!res.ok) throw new Error("Klasör bulunamadı");
     const items = await res.json();
     const imageFiles = (Array.isArray(items) ? items : []).filter(item =>
       item.type === "file" && /\.(jpg|jpeg|png|webp|gif)$/i.test(item.name)
@@ -1406,7 +1451,7 @@ function collectAdminData() {
 
 function saveAdminChanges() {
   collectAdminData();
-  localStorage.setItem("rf_catalog_state_v6", JSON.stringify(state));
+  localStorage.setItem("rf_catalog_state_v7", JSON.stringify(state));
   closeModal("admin-modal");
   showCatalog();
   alert("Değişiklikler kaydedildi!");
@@ -1414,7 +1459,7 @@ function saveAdminChanges() {
 
 function exportAndOpenGitHub() {
   collectAdminData();
-  localStorage.setItem("rf_catalog_state_v6", JSON.stringify(state));
+  localStorage.setItem("rf_catalog_state_v7", JSON.stringify(state));
   let fullSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   fullSource = fullSource.replace(/const DEFAULT_STATE = \{[\s\S]*?\};\n\nlet state/, `const DEFAULT_STATE = ${JSON.stringify(state, null, 2)};\n\nlet state`);
   navigator.clipboard.writeText(fullSource).then(() => {
