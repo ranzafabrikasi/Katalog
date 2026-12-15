@@ -10,8 +10,15 @@ const CartManager = {
     },
     save() { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.items)); this.updateBadge(); },
     updateBadge() { document.getElementById('cart-count-badge').textContent = this.items.reduce((sum, item) => sum + item.quantity, 0); },
-    openDrawer() { document.getElementById('cart-overlay').classList.remove('hidden'); document.getElementById('cart-drawer').classList.add('open'); this.refreshAndRender(); },
-    closeDrawer() { document.getElementById('cart-overlay').classList.add('hidden'); document.getElementById('cart-drawer').classList.remove('open'); },
+    openDrawer() {
+        document.getElementById('cart-overlay').classList.remove('hidden');
+        document.getElementById('cart-drawer').classList.remove('translate-x-full');
+        this.refreshAndRender();
+    },
+    closeDrawer() {
+        document.getElementById('cart-overlay').classList.add('hidden');
+        document.getElementById('cart-drawer').classList.add('translate-x-full');
+    },
     async addItem(product, qualityIndex, wantsMattress, mattress, mattressQty) {
         const matId = (wantsMattress && mattress && mattressQty > 0) ? mattress.id : null;
         const mQty = matId ? mattressQty : 0;
@@ -25,7 +32,7 @@ const CartManager = {
                 quantity: 1, mattress_id: matId, mattress_name: matId ? mattress.name : null, mattress_qty: mQty
             });
         }
-        this.save(); showToast('Ürün sepete eklendi.'); await this.refreshAndRender();
+        this.save(); showToast('Ürün sepete eklendi!'); await this.refreshAndRender();
     },
     async updateQuantity(cartItemId, delta) {
         const idx = this.items.findIndex(i => i.cart_item_id === cartItemId);
@@ -38,21 +45,36 @@ const CartManager = {
     async removeItem(cartItemId) { this.items = this.items.filter(i => i.cart_item_id !== cartItemId); this.save(); await this.refreshAndRender(); },
     async refreshAndRender() {
         const container = document.getElementById('cart-items-container'), footer = document.getElementById('cart-summary-footer');
-        if (this.items.length === 0) { container.innerHTML = '<p style="text-align:center; color:#6B7280; margin-top:40px;">Sepetiniz şu an boş.</p>'; footer.classList.add('hidden'); this.lastCalculatedSummary = null; return; }
+        if (this.items.length === 0) { container.innerHTML = '<p class="text-center font-bold text-slate-500 mt-10">Sepetiniz şu an boş.</p>'; footer.classList.add('hidden'); this.lastCalculatedSummary = null; return; }
         const loc = App.selectedLocation; if (!loc) return;
-        container.innerHTML = '<p style="text-align:center; color:#6B7280;">Hesaplanıyor...</p>';
+        container.innerHTML = '<p class="text-center font-bold text-slate-500">Hesaplanıyor...</p>';
         const summary = await DatabaseService.calculateCartSummary(loc.province, loc.district, this.items);
-        if (!summary) { container.innerHTML = '<p style="color:red;">Hesaplama hatası.</p>'; return; }
+        if (!summary) { container.innerHTML = '<p class="text-red-600 font-bold">Hesaplama hatası.</p>'; return; }
         this.lastCalculatedSummary = summary; container.innerHTML = '';
         this.items.forEach(item => {
             const calc = summary.items.find(c => c.cart_item_id === item.cart_item_id) || {};
-            const row = document.createElement('div'); row.className = 'cart-item';
-            row.innerHTML = `<img src="${item.product_image}" class="cart-item-img" onerror="this.style.display='none'"><div class="cart-item-info"><div class="cart-item-title">${item.product_name}</div><div class="cart-item-meta">Kalite: ${item.quality_name}</div><div class="cart-item-meta">Ürün Tutarı: <strong>${PricingHelper.formatTRY(calc.total_product_price)}</strong></div>${item.mattress_id ? `<div class="cart-item-meta">Yatak: ${item.mattress_name} (${item.mattress_qty} Adet)</div><div class="cart-item-meta">Yatak Tutarı: <strong>${PricingHelper.formatTRY(calc.total_mattress_price)}</strong></div>` : ''}<div class="cart-item-controls"><div class="qty-stepper"><button onclick="CartManager.updateQuantity('${item.cart_item_id}', -1)">-</button><span>${item.quantity}</span><button onclick="CartManager.updateQuantity('${item.cart_item_id}', 1)">+</button></div><button class="remove-item-btn" onclick="CartManager.removeItem('${item.cart_item_id}')">Çıkar</button></div></div>`;
+            const row = document.createElement('div');
+            row.className = "flex gap-3 border-2 border-slate-300 rounded-2xl p-3 bg-white";
+            row.innerHTML = `
+                <img src="${item.product_image}" class="w-16 h-20 object-contain bg-slate-100 rounded-lg" onerror="this.style.display='none'">
+                <div class="flex-1 text-sm">
+                    <div class="font-black text-base text-slate-900">${item.product_name}</div>
+                    <div class="font-bold text-slate-600">Kalite: ${item.quality_name}</div>
+                    <div class="font-extrabold text-slate-900">Ürün: ${PricingHelper.formatTRY(calc.total_product_price)}</div>
+                    ${item.mattress_id ? `<div class="font-bold text-amber-800">Yatak: ${item.mattress_name} (${item.mattress_qty} Adet) — ${PricingHelper.formatTRY(calc.total_mattress_price)}</div>` : ''}
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="inline-flex items-center border-2 border-slate-300 rounded-lg">
+                            <button type="button" class="px-2.5 py-0.5 font-black" onclick="CartManager.updateQuantity('${item.cart_item_id}', -1)">-</button>
+                            <span class="px-2 font-black">${item.quantity}</span>
+                            <button type="button" class="px-2.5 py-0.5 font-black" onclick="CartManager.updateQuantity('${item.cart_item_id}', 1)">+</button>
+                        </div>
+                        <button type="button" class="text-red-600 font-bold underline text-xs" onclick="CartManager.removeItem('${item.cart_item_id}')">Çıkar</button>
+                    </div>
+                </div>`;
             container.appendChild(row);
         });
         document.getElementById('summary-products').textContent = PricingHelper.formatTRY(summary.products_subtotal);
         document.getElementById('summary-mattresses').textContent = PricingHelper.formatTRY(summary.mattresses_subtotal);
-        document.getElementById('summary-subtotal').textContent = PricingHelper.formatTRY(summary.subtotal);
         const discRow = document.getElementById('summary-discount-row');
         if (Number(summary.total_discount) > 0) { discRow.classList.remove('hidden'); document.getElementById('summary-discount').textContent = '-' + PricingHelper.formatTRY(summary.total_discount); } else discRow.classList.add('hidden');
         document.getElementById('summary-final').textContent = PricingHelper.formatTRY(summary.final_total);
@@ -65,7 +87,7 @@ const CartManager = {
         const qName = qualityIndex === 1 ? product.quality_1_name : product.quality_2_name;
         let msg = `Merhaba *RANZA FABRİKASI*, aşağıdaki ürün için sipariş talebi oluşturmak istiyorum:\n\n📍 *Teslimat Bölgesi:* ${loc.province} / ${loc.district}\n🛏️ *Ürün:* ${product.name}\n✨ *Malzeme Kalitesi:* ${qName}\n💰 *Ürün Fiyatı:* ${PricingHelper.formatTRY(summary ? summary.products_subtotal : 0)}\n`;
         msg += (wantsMattress && mattress && mattressQty > 0) ? `🛌 *Yatak:* ${mattress.name} (${mattressQty} Adet) - ${PricingHelper.formatTRY(summary ? summary.mattresses_subtotal : 0)}\n` : `🛌 *Yatak:* İstenmiyor\n`;
-        if (summary) { msg += `\n*Ara Toplam:* ${PricingHelper.formatTRY(summary.subtotal)}\n`; if (Number(summary.total_discount) > 0) msg += `*İndirim:* -${PricingHelper.formatTRY(summary.total_discount)}\n`; msg += `✅ *Ödenecek Toplam Tutar:* ${PricingHelper.formatTRY(summary.final_total)}`; }
+        if (summary) { if (Number(summary.total_discount) > 0) msg += `*İndirim:* -${PricingHelper.formatTRY(summary.total_discount)}\n`; msg += `✅ *Kapıya Teslim & Kurulum Dahil Toplam:* ${PricingHelper.formatTRY(summary.final_total)}`; }
         this.openWhatsAppUrl(msg);
     },
     sendCartWhatsAppOrder() {
@@ -77,9 +99,8 @@ const CartManager = {
             msg += `${index + 1}. *${item.product_name}* (${item.quantity} Adet)\n   - Kalite: ${item.quality_name} (${PricingHelper.formatTRY(calc.total_product_price)})\n`;
             if (item.mattress_id) msg += `   - Yatak: ${item.mattress_name} (${item.mattress_qty} Adet - ${PricingHelper.formatTRY(calc.total_mattress_price)})\n`;
         });
-        msg += `\n*Ürünler Toplamı:* ${PricingHelper.formatTRY(sum.products_subtotal)}\n*Yataklar Toplamı:* ${PricingHelper.formatTRY(sum.mattresses_subtotal)}\n*Ara Toplam:* ${PricingHelper.formatTRY(sum.subtotal)}\n`;
-        if (Number(sum.total_discount) > 0) msg += `*Sepet İndirimi:* -${PricingHelper.formatTRY(sum.total_discount)}\n`;
-        msg += `✅ *ÖDENECEK TOPLAM TUTAR:* ${PricingHelper.formatTRY(sum.final_total)}`;
+        if (Number(sum.total_discount) > 0) msg += `\n*Sepet İndirimi:* -${PricingHelper.formatTRY(sum.total_discount)}\n`;
+        msg += `\n✅ *ÖDENECEK TOPLAM TUTAR:* ${PricingHelper.formatTRY(sum.final_total)}`;
         this.openWhatsAppUrl(msg);
     },
     openWhatsAppUrl(message) { const phone = (App.siteSettings?.whatsapp_number || '905550000000').replace(/\D/g, ''); window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank'); }
