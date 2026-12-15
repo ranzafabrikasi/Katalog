@@ -5,38 +5,37 @@
     detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1 },
 
     async init() {
-        GalleryManager.init();
-        CartManager.init();
-        this.populateLocationSelectors();
-        await this.loadGeneralData();
+        try {
+            if (typeof GalleryManager !== 'undefined') GalleryManager.init();
+            if (typeof CartManager !== 'undefined') CartManager.init();
+            this.populateLocationSelectors();
+            await this.loadGeneralData();
 
-        const savedLoc = localStorage.getItem(this.LOC_STORAGE_KEY);
-        if (savedLoc) {
-            try {
+            const savedLoc = localStorage.getItem(this.LOC_STORAGE_KEY);
+            if (savedLoc) {
                 const p = JSON.parse(savedLoc);
                 if (p.province && p.district && TURKEY_LOCATIONS[p.province]) {
                     await this.applyLocation(p.province, p.district, false);
                     return;
                 }
-            } catch (e) {}
-        }
+            }
+        } catch (e) { console.error("Baslatma hatasi:", e); }
         this.showScreen('location');
     },
 
     showScreen(name) {
-        document.getElementById('location-picker-section').classList.add('hidden');
-        document.getElementById('categories-section').classList.add('hidden');
-        document.getElementById('product-list-section').classList.add('hidden');
-        document.getElementById('product-detail-section').classList.add('hidden');
-
+        ['location-picker-section', 'categories-section', 'product-list-section', 'product-detail-section'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.classList.add('hidden');
+        });
+        const bar = document.getElementById('sticky-location-bar');
         if (name === 'location') {
-            document.getElementById('sticky-location-bar').classList.add('hidden');
-            document.getElementById('location-picker-section').classList.remove('hidden');
+            if (bar) bar.classList.add('hidden');
+            document.getElementById('location-picker-section')?.classList.remove('hidden');
         } else {
-            document.getElementById('sticky-location-bar').classList.remove('hidden');
-            if (name === 'categories') document.getElementById('categories-section').classList.remove('hidden');
-            if (name === 'list') document.getElementById('product-list-section').classList.remove('hidden');
-            if (name === 'detail') document.getElementById('product-detail-section').classList.remove('hidden');
+            if (bar) bar.classList.remove('hidden');
+            if (name === 'categories') document.getElementById('categories-section')?.classList.remove('hidden');
+            if (name === 'list') document.getElementById('product-list-section')?.classList.remove('hidden');
+            if (name === 'detail') document.getElementById('product-detail-section')?.classList.remove('hidden');
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -45,6 +44,7 @@
         const citySelect = document.getElementById('city-select');
         const distSelect = document.getElementById('district-select');
         const errBox = document.getElementById('selection-error');
+        if (!citySelect || !distSelect) return;
 
         Object.keys(TURKEY_LOCATIONS).forEach(prov => {
             const opt = document.createElement('option');
@@ -52,12 +52,11 @@
         });
 
         citySelect.addEventListener('change', () => {
-            errBox.classList.add('hidden');
+            errBox?.classList.add('hidden');
             const prov = citySelect.value;
             distSelect.innerHTML = '';
             if (!prov || !TURKEY_LOCATIONS[prov]) {
                 distSelect.disabled = true;
-                distSelect.className = "w-full bg-slate-100 border border-slate-200 text-slate-400 text-sm font-semibold rounded-xl p-3 pr-10 cursor-not-allowed";
                 distSelect.innerHTML = '<option value="">Önce İl Seçiniz</option>';
                 return;
             }
@@ -70,17 +69,14 @@
             });
         });
 
-        distSelect.addEventListener('change', () => errBox.classList.add('hidden'));
-
-        document.getElementById('show-categories-btn').addEventListener('click', async () => {
-            if (!citySelect.value || !distSelect.value) { errBox.classList.remove('hidden'); return; }
+        document.getElementById('show-categories-btn')?.addEventListener('click', async () => {
+            if (!citySelect.value || !distSelect.value) { errBox?.classList.remove('hidden'); return; }
             await this.applyLocation(citySelect.value, distSelect.value, true);
         });
-
-        document.getElementById('change-location-btn').addEventListener('click', () => this.showScreen('location'));
-        document.getElementById('brand-logo-btn').addEventListener('click', () => { if (this.selectedLocation) this.showScreen('categories'); });
-        document.getElementById('back-to-categories-btn').addEventListener('click', () => this.showScreen('categories'));
-        document.getElementById('back-to-models-btn').addEventListener('click', () => this.showScreen('list'));
+        document.getElementById('change-location-btn')?.addEventListener('click', () => this.showScreen('location'));
+        document.getElementById('brand-logo-btn')?.addEventListener('click', () => { if (this.selectedLocation) this.showScreen('categories'); });
+        document.getElementById('back-to-categories-btn')?.addEventListener('click', () => this.showScreen('categories'));
+        document.getElementById('back-to-models-btn')?.addEventListener('click', () => this.showScreen('list'));
     },
 
     async loadGeneralData() {
@@ -91,24 +87,19 @@
             DatabaseService.getCustomerReviews()
         ]);
         this.siteSettings = settings;
-        this.categories = categories;
+        this.categories = categories || [];
 
         if (settings) {
             if (settings.logo_url) {
                 const logoEl = document.getElementById('header-logo');
-                logoEl.src = settings.logo_url;
-                logoEl.onload = () => { document.getElementById('header-fallback-icon').style.display = 'none'; };
+                if (logoEl) { logoEl.src = settings.logo_url; logoEl.onload = () => { const ic = document.getElementById('header-fallback-icon'); if (ic) ic.style.display = 'none'; }; }
             }
-            if (settings.brand_name) document.getElementById('header-brand-name').textContent = settings.brand_name;
-            if (settings.category_heading) document.getElementById('cat-section-heading').textContent = settings.category_heading;
-            if (settings.whatsapp_number) {
-                const clean = settings.whatsapp_number.replace(/\D/g, '');
-                document.getElementById('header-phone-link').href = `tel:+${clean}`;
-            }
+            if (settings.brand_name) { const b = document.getElementById('header-brand-name'); if (b) b.textContent = settings.brand_name; }
+            if (settings.category_heading) { const h = document.getElementById('cat-section-heading'); if (h) h.textContent = settings.category_heading; }
+            if (settings.whatsapp_number) { const p = document.getElementById('header-phone-link'); if (p) p.href = `tel:+${settings.whatsapp_number.replace(/\D/g, '')}`; }
             if (settings.trust_badges && Array.isArray(settings.trust_badges)) {
-                document.getElementById('trust-badges-bar').innerHTML = settings.trust_badges.map(b =>
-                    `<span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[11px] px-2.5 py-1 rounded-lg">✓ ${b}</span>`
-                ).join('');
+                const tb = document.getElementById('trust-badges-bar');
+                if (tb) tb.innerHTML = settings.trust_badges.map(b => `<span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[11px] px-2.5 py-1 rounded-lg">✓ ${b}</span>`).join('');
             }
         }
         this.renderInstagramVideos(videos);
@@ -136,7 +127,6 @@
         }
     },
 
-    // KATEGORİ KARTLARI (4'lü Yan Yana Izgara)
     renderCategoriesGrid() {
         const grid = document.getElementById('categories-grid');
         if (!this.categories.length) {
@@ -154,30 +144,21 @@
             card.innerHTML = `
                 <div>
                     <div class="relative bg-slate-100 aspect-[3/4] overflow-hidden flex items-center justify-center">
-                        <span class="absolute top-2.5 left-2.5 bg-slate-900/85 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg z-10">
-                            ${catProducts.length} Model
-                        </span>
+                        <span class="absolute top-2.5 left-2.5 bg-slate-900/85 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg z-10">${catProducts.length} Model</span>
                         <img src="${coverImg}" alt="${cat.name}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
                     </div>
                     <div class="p-3.5 sm:p-4">
                         <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${cat.name}</h3>
-                        <p class="text-xs text-slate-500 mt-1">
-                            ${minPrice > 0 ? `Başlangıç: <strong class="text-red-600">${PricingHelper.formatTRY(minPrice)}</strong>` : 'Modelleri İncele'}
-                        </p>
+                        <p class="text-xs text-slate-500 mt-1">${minPrice > 0 ? `Başlangıç: <strong class="text-red-600">${PricingHelper.formatTRY(minPrice)}</strong>` : 'Modelleri İncele'}</p>
                     </div>
                 </div>
-                <div class="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
-                    <div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl text-center transition">
-                        Modelleri Gör →
-                    </div>
-                </div>
+                <div class="px-3.5 pb-3.5 sm:px-4 sm:pb-4"><div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl text-center transition">Modelleri Gör →</div></div>
             `;
             card.addEventListener('click', () => this.openCategoryList(cat));
             grid.appendChild(card);
         });
     },
 
-    // KATEGORİ İÇİ ÜRÜN LİSTESİ (Masaüstünde 4 Yan Yana, Mobilde 2 Yan Yana)
     openCategoryList(cat) {
         this.activeCategory = cat;
         document.getElementById('selected-category-title').textContent = cat.name;
@@ -198,9 +179,7 @@
             card.innerHTML = `
                 <div>
                     <div class="relative bg-slate-50 aspect-[3/4] overflow-hidden flex items-center justify-center border-b border-slate-100">
-                        <span class="absolute top-2 left-2 bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-md z-10">
-                            Kurulum Dahil
-                        </span>
+                        <span class="absolute top-2 left-2 bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded-md z-10">Kurulum Dahil</span>
                         <img src="${img}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
                     </div>
                     <div class="p-3 sm:p-4">
@@ -213,9 +192,7 @@
                         <span class="block text-[10px] text-slate-400 font-medium">${this.selectedLocation.province} Teslim Net:</span>
                         <span class="text-base sm:text-lg font-extrabold text-red-600">${PricingHelper.formatTRY(prod.price_q1)}</span>
                     </div>
-                    <div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl text-center transition">
-                        İncele & Seç
-                    </div>
+                    <div class="w-full bg-slate-900 group-hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl text-center transition">İncele & Seç</div>
                 </div>
             `;
             card.addEventListener('click', () => this.openProductDetail(prod));
@@ -224,11 +201,9 @@
         this.showScreen('list');
     },
 
-    // ÜRÜN DETAY SAYFASI
     openProductDetail(prod) {
         this.activeProduct = prod;
         this.detailState = { qualityIndex: 1, wantsMattress: false, mattressId: this.mattresses[0]?.id || '', mattressQty: 1 };
-
         document.getElementById('detail-product-name').textContent = prod.name;
         document.getElementById('detail-delivery').textContent = `${this.selectedLocation.province} (${this.selectedLocation.district}) adresinize kendi ekibimiz getirir ve ücretsiz kurar.`;
 
@@ -243,14 +218,12 @@
             </div>
         `).join('');
         carousel.scrollLeft = 0;
-
         document.getElementById('carousel-prev-btn').onclick = () => carousel.scrollBy({ left: -carousel.clientWidth, behavior: 'smooth' });
         document.getElementById('carousel-next-btn').onclick = () => carousel.scrollBy({ left: carousel.clientWidth, behavior: 'smooth' });
 
         document.getElementById('q1-title').textContent = prod.quality_1_name;
         document.getElementById('q1-desc').textContent = prod.quality_1_desc || '1. sınıf malzeme kalitesi.';
         document.getElementById('q1-price-badge').textContent = PricingHelper.formatTRY(prod.price_q1);
-
         document.getElementById('q2-title').textContent = prod.quality_2_name;
         document.getElementById('q2-desc').textContent = prod.quality_2_desc || 'Çelik destekli güçlendirilmiş kalite.';
         document.getElementById('q2-price-badge').textContent = PricingHelper.formatTRY(prod.price_q2);
@@ -264,14 +237,11 @@
             const matSel = document.getElementById('detail-mattress-select');
             matSel.innerHTML = this.mattresses.map(m => `<option value="${m.id}">${m.name} (${m.dimensions || ''}) — +${PricingHelper.formatTRY(m.price)}</option>`).join('');
             matSel.onchange = () => { this.detailState.mattressId = matSel.value; this.syncDetailUI(); };
-
             document.getElementById('mattress-no-btn').onclick = () => { this.detailState.wantsMattress = false; this.syncDetailUI(); };
             document.getElementById('mattress-yes-btn').onclick = () => { this.detailState.wantsMattress = true; this.syncDetailUI(); };
             document.getElementById('mat-qty-minus').onclick = () => { this.detailState.mattressQty = Math.max(1, this.detailState.mattressQty - 1); this.syncDetailUI(); };
             document.getElementById('mat-qty-plus').onclick = () => { this.detailState.mattressQty += 1; this.syncDetailUI(); };
-        } else {
-            matSec.classList.add('hidden');
-        }
+        } else matSec.classList.add('hidden');
 
         document.getElementById('detail-add-cart-btn').onclick = () => {
             const mat = this.mattresses.find(m => m.id === this.detailState.mattressId);
@@ -281,7 +251,6 @@
             const mat = this.mattresses.find(m => m.id === this.detailState.mattressId);
             CartManager.sendSingleProductWhatsAppOrder(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty);
         };
-
         this.syncDetailUI();
         this.showScreen('detail');
     },
@@ -300,7 +269,6 @@
             q1Btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer";
             document.getElementById('q1-icon').className = "fa-regular fa-circle text-slate-300 text-base";
         }
-
         const mNo = document.getElementById('mattress-no-btn'), mYes = document.getElementById('mattress-yes-btn'), mDetails = document.getElementById('mattress-picker-details');
         if (!s.wantsMattress) {
             mNo.className = "text-left p-3 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer";
@@ -316,7 +284,6 @@
             mDetails.classList.remove('hidden');
             document.getElementById('mat-qty-val').textContent = s.mattressQty;
         }
-
         const total = PricingHelper.calculateCardLivePrice(this.activeProduct, this.mattresses, s);
         const qName = s.qualityIndex === 1 ? this.activeProduct.quality_1_name : this.activeProduct.quality_2_name;
         const mText = s.wantsMattress ? ` • ${s.mattressQty} Yataklı` : ' • Yataksız';
