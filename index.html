@@ -1,234 +1,280 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RANZA FABRİKASI | Kapınıza Teslim ve Kurulum Dahil</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; font-size: 17px; }
-        select { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.4em; }
-        .btn-press:active { transform: scale(0.98); }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; font-size: 15px; }
+        select { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 1.1em; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-slate-900 pb-28">
-    <header class="bg-slate-900 text-white py-3 px-4 shadow-md">
-        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+<body class="antialiased pb-24">
+
+    <!-- ÜST MENÜ -->
+    <header class="bg-slate-900 text-white py-3 px-4 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 cursor-pointer" id="brand-logo-btn">
-                <img id="header-logo" src="gorseller/logo/logo.png" alt="Logo" class="h-9 w-auto object-contain rounded" onerror="this.style.display='none'">
-                <i id="header-fallback-icon" class="fa-solid fa-bed text-amber-400 text-2xl"></i>
-                <span id="header-brand-name" class="font-black text-lg sm:text-xl tracking-tight">RANZA FABRİKASI</span>
+                <img id="header-logo" src="gorseller/logo/logo.png" alt="Logo" class="h-8 w-auto object-contain rounded" onerror="this.style.display='none'">
+                <i id="header-fallback-icon" class="fa-solid fa-bed text-amber-400 text-xl"></i>
+                <span id="header-brand-name" class="font-bold text-base sm:text-lg tracking-tight">RANZA FABRİKASI</span>
             </div>
             <div class="flex items-center gap-2">
-                <a id="header-phone-link" href="tel:05550000000" class="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base px-4 py-2 rounded-xl shadow transition btn-press">
-                    <i class="fa-solid fa-phone-volume"></i><span>Hemen Ara</span>
+                <a id="header-phone-link" href="tel:05550000000" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-phone"></i><span>Hemen Ara</span>
                 </a>
-                <button id="open-cart-btn" type="button" class="relative bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3.5 py-2 rounded-xl shadow flex items-center gap-2 transition btn-press cursor-pointer">
-                    <i class="fa-solid fa-cart-shopping text-lg"></i><span class="hidden sm:inline">Sepet</span>
-                    <span id="cart-count-badge" class="bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full">0</span>
+                <button id="open-cart-btn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-cart-shopping"></i><span class="hidden sm:inline">Sepet</span>
+                    <span id="cart-count-badge" class="bg-white text-slate-900 font-extrabold text-xs px-1.5 py-0.2 rounded-full">0</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <section id="location-picker-section" class="max-w-2xl mx-auto px-4 pt-6 pb-8">
-        <div class="bg-white border-4 border-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl">
-            <div class="text-center mb-6">
-                <span class="inline-block bg-amber-100 text-amber-950 font-black text-sm sm:text-base px-4 py-1.5 rounded-full mb-3 border-2 border-amber-400">1. ADIM: ŞEHRİNİZİ SEÇİN</span>
-                <h1 class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">Nerede Oturuyorsunuz?</h1>
-                <p class="text-lg text-slate-700 font-bold mt-2">Evinize teslim ve kurulum dahil net fiyatları görmek için ilinizi ve ilçenizi seçin.</p>
+    <!-- ADIM 1: KONUM SEÇİMİ -->
+    <section id="location-picker-section" class="max-w-md mx-auto px-4 pt-10 pb-8">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-lg">
+            <div class="text-center mb-5">
+                <span class="inline-block bg-amber-50 text-amber-800 font-bold text-xs px-3 py-1 rounded-full mb-2 border border-amber-200">TESLİMAT BÖLGESİ</span>
+                <h1 class="text-2xl font-extrabold text-slate-900">Nerede Oturuyorsunuz?</h1>
+                <p class="text-sm text-slate-500 mt-1">Kapınıza teslim ve ücretsiz kurulum dahil net fiyatları görmek için il ve ilçe seçin.</p>
             </div>
-            <div class="space-y-5">
+            <div class="space-y-4">
                 <div>
-                    <label for="city-select" class="block text-xl font-black text-slate-900 mb-2">1. İlinizi Seçin:</label>
-                    <select id="city-select" class="w-full bg-slate-50 border-2 border-slate-500 focus:border-slate-900 focus:bg-white text-slate-900 text-xl font-extrabold rounded-2xl p-4 pr-12 shadow-sm cursor-pointer transition"><option value="">-- Buraya Dokunup İl Seçin --</option></select>
+                    <label for="city-select" class="block text-xs font-bold uppercase text-slate-600 mb-1">İl Seçiniz</label>
+                    <select id="city-select" class="w-full bg-slate-50 border border-slate-300 focus:border-slate-900 focus:bg-white text-slate-900 text-sm font-semibold rounded-xl p-3 pr-10 cursor-pointer"><option value="">-- İl Seçin --</option></select>
                 </div>
                 <div>
-                    <label for="district-select" class="block text-xl font-black text-slate-900 mb-2">2. İlçenizi Seçin:</label>
-                    <select id="district-select" disabled class="w-full bg-slate-100 border-2 border-slate-300 text-slate-500 text-xl font-extrabold rounded-2xl p-4 pr-12 shadow-sm cursor-not-allowed transition"><option value="">Önce Yukarıdan İl Seçiniz</option></select>
+                    <label for="district-select" class="block text-xs font-bold uppercase text-slate-600 mb-1">İlçe Seçiniz</label>
+                    <select id="district-select" disabled class="w-full bg-slate-100 border border-slate-200 text-slate-400 text-sm font-semibold rounded-xl p-3 pr-10 cursor-not-allowed"><option value="">Önce İl Seçiniz</option></select>
                 </div>
-                <div id="selection-error" class="hidden bg-red-100 border-2 border-red-600 text-red-950 font-black text-lg p-4 rounded-2xl text-center">Lütfen önce İlinizi ve İlçenizi seçiniz!</div>
-                <button id="show-categories-btn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-2xl py-5 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-800 flex items-center justify-center gap-3 transition btn-press cursor-pointer">
-                    <span>KATALOĞA GİR</span><i class="fa-solid fa-arrow-right"></i>
+                <div id="selection-error" class="hidden bg-red-50 border border-red-200 text-red-700 font-semibold text-xs p-3 rounded-xl text-center">Lütfen önce il ve ilçe seçiniz.</div>
+                <button id="show-categories-btn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3.5 px-5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span>Fiyatları Gör & Kataloğa Gir</span><i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
-            <div class="mt-6 bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 text-center">
-                <p class="text-base font-bold text-slate-800"><i class="fa-solid fa-truck-fast text-slate-900 mr-1"></i> Listemizdeki <span class="text-slate-950 font-black underline">29 ilimize</span> kendi araçlarımızla teslimat ve ücretsiz kurulum yapıyoruz.</p>
-            </div>
+            <p class="mt-5 text-xs text-slate-500 text-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <i class="fa-solid fa-truck text-slate-700 mr-1"></i> Listemizdeki <strong>29 ile</strong> kendi araçlarımızla teslimat ve ücretsiz kurulum yapıyoruz.
+            </p>
         </div>
     </section>
 
-    <div id="sticky-location-bar" class="hidden sticky top-0 z-30 bg-amber-400 border-b-4 border-slate-900 shadow-lg px-4 py-2.5">
-        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-slate-950">
-                <i class="fa-solid fa-location-dot text-2xl text-red-700"></i>
-                <div class="leading-tight">
-                    <span class="block text-xs font-black uppercase tracking-wider text-slate-800">Teslimat Adresiniz:</span>
-                    <span id="selected-location-text" class="text-lg sm:text-xl font-black">İstanbul / Kadıköy</span>
-                </div>
+    <!-- KONUM BİLGİ ŞERİDİ -->
+    <div id="sticky-location-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-slate-800">
+                <i class="fa-solid fa-location-dot text-red-600"></i>
+                <span>Teslimat: <strong id="selected-location-text" class="text-slate-950">İstanbul / Kadıköy</strong> (Kurulum Dahil Net Fiyatlar)</span>
             </div>
-            <button id="change-location-btn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-black text-sm sm:text-base px-4 py-2 rounded-xl shadow flex items-center gap-2 transition btn-press cursor-pointer">
-                <i class="fa-solid fa-pen-to-square"></i><span>Değiştir</span>
+            <button id="change-location-btn" type="button" class="text-slate-900 hover:underline font-bold flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-pen text-xs"></i><span>Değiştir</span>
             </button>
         </div>
     </div>
 
-    <section id="categories-section" class="hidden max-w-5xl mx-auto px-4 pt-6 pb-8">
-        <div class="bg-white border-4 border-slate-900 rounded-3xl p-5 mb-6 text-center shadow-sm">
-            <h2 id="cat-section-heading" class="text-2xl sm:text-3xl font-black text-slate-900">Hangi Ürüne Bakıyorsunuz?</h2>
-            <p class="text-lg font-bold text-slate-700 mt-1">Modelleri ve <span id="cat-banner-city" class="text-emerald-800 font-black underline">İstanbul</span> teslim net fiyatlarını görmek için seçin:</p>
-            <div id="trust-badges-bar" class="flex flex-wrap justify-center gap-2 mt-4 pt-3 border-t-2 border-slate-200"></div>
-        </div>
-        <div id="categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
-    </section>
-
-    <section id="product-list-section" class="hidden max-w-5xl mx-auto px-4 pt-5 pb-10">
-        <button id="back-to-categories-btn" type="button" class="w-full sm:w-auto mb-5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xl px-6 py-4 rounded-2xl shadow-md flex items-center justify-center gap-3 transition btn-press cursor-pointer">
-            <i class="fa-solid fa-arrow-left text-2xl"></i><span>Kategorilere Dön</span>
-        </button>
-        <div class="bg-emerald-50 border-4 border-emerald-700 rounded-3xl p-5 mb-6">
-            <h2 id="selected-category-title" class="text-2xl sm:text-4xl font-black text-slate-900">Kategoriler</h2>
-            <p class="text-lg font-bold text-slate-800 mt-1">✅ <span id="list-banner-city" class="underline font-black">İstanbul</span> kapınıza teslim ve kurulum dahil net fiyatlardır.</p>
-        </div>
-        <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
-    </section>
-
-    <section id="product-detail-section" class="hidden max-w-4xl mx-auto px-4 pt-5 pb-16">
-        <button id="back-to-models-btn" type="button" class="w-full sm:w-auto mb-5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xl px-6 py-4 rounded-2xl shadow-md flex items-center justify-center gap-3 transition btn-press cursor-pointer">
-            <i class="fa-solid fa-arrow-left text-2xl"></i><span>Modellere Dön</span>
-        </button>
-        <div class="bg-white border-4 border-slate-900 rounded-3xl p-5 sm:p-8 shadow-xl space-y-8">
+    <!-- ADIM 2: KATEGORİLER -->
+    <section id="categories-section" class="hidden max-w-7xl mx-auto px-4 pt-6 pb-8">
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div>
-                <span class="inline-block bg-amber-400 text-slate-950 font-black text-sm px-4 py-1.5 rounded-xl mb-2">FABRİKADAN HALKA</span>
-                <h1 id="detail-product-name" class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">Ürün Adı</h1>
-                <p class="text-lg font-bold text-slate-600 mt-1">Kapıya Teslim & Ücretsiz Kurulum Dahil</p>
+                <h2 id="cat-section-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Hangi Ürüne Bakıyorsunuz?</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5"><span id="cat-banner-city" class="font-bold text-emerald-700">İstanbul</span> için teslimat ve kurulum dahil net fiyatlı kategoriler:</p>
             </div>
-            <div class="bg-slate-50 border-2 border-slate-300 rounded-3xl p-4 sm:p-6">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-lg sm:text-xl font-black text-slate-900"><i class="fa-solid fa-images text-amber-600 mr-1"></i> Ürün Görselleri</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-300">Kaydırın veya Büyütün</span>
-                </div>
-                <div class="relative">
-                    <div id="color-carousel" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar rounded-2xl border-2 border-slate-300 bg-white"></div>
-                    <button id="carousel-prev-btn" type="button" class="absolute left-2 top-1/2 -translate-y-1/2 bg-slate-900/85 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button id="carousel-next-btn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 bg-slate-900/85 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-            </div>
-            <div class="bg-slate-50 border-4 border-slate-900 rounded-3xl p-5 sm:p-6">
-                <h3 class="text-2xl font-black text-slate-900 mb-1"><i class="fa-solid fa-shield-halved text-blue-700 mr-1"></i> Malzeme Kalitesi Seçin</h3>
-                <p class="text-base font-bold text-slate-600 mb-4">İstediğiniz üretim kalitesine dokunun:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button id="quality-1-btn" type="button" class="text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2"><span id="q1-title" class="font-black text-xl text-slate-900">Standart Kalite</span><i id="q1-icon" class="fa-solid fa-circle-check text-3xl text-emerald-600"></i></div>
-                        <p id="q1-desc" class="text-base font-bold text-slate-600 mb-3"></p>
-                        <span id="q1-price-badge" class="inline-block bg-slate-900 text-white font-black text-lg px-3.5 py-1 rounded-xl w-fit">0 TL</span>
-                    </button>
-                    <button id="quality-2-btn" type="button" class="text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2"><span id="q2-title" class="font-black text-xl text-slate-900">Premium Kalite</span><i id="q2-icon" class="fa-regular fa-circle text-3xl text-slate-400"></i></div>
-                        <p id="q2-desc" class="text-base font-bold text-slate-600 mb-3"></p>
-                        <span id="q2-price-badge" class="inline-block bg-amber-400 text-slate-950 font-black text-lg px-3.5 py-1 rounded-xl w-fit">0 TL</span>
-                    </button>
+            <div id="trust-badges-bar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- ADIM 3: ÜRÜN LİSTESİ (4'LÜ YAN YANA IZGARA) -->
+    <section id="product-list-section" class="hidden max-w-7xl mx-auto px-4 pt-6 pb-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+                <button id="back-to-categories-btn" type="button" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i><span>Kategoriler</span>
+                </button>
+                <div>
+                    <h2 id="selected-category-title" class="text-lg sm:text-2xl font-extrabold text-slate-900">Modeller</h2>
+                    <p class="text-xs text-slate-500"><span id="list-banner-city" class="font-semibold text-slate-700">İstanbul</span> kapıya teslim & kurulum dahil</p>
                 </div>
             </div>
-            <div id="mattress-option-section" class="bg-amber-50 border-4 border-amber-500 rounded-3xl p-5 sm:p-6">
-                <h3 class="text-2xl font-black text-slate-900 mb-1"><i class="fa-solid fa-mattress-pillow text-amber-700 mr-1"></i> Yatak İster misiniz?</h3>
-                <p class="text-base font-bold text-slate-700 mb-4">Aşağıdaki seçeneklerden birine dokunun:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button id="mattress-no-btn" type="button" class="text-left p-5 rounded-2xl border-4 border-slate-900 bg-white shadow-md transition btn-press cursor-pointer flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2"><span class="font-black text-xl text-slate-900">Yatak İstemiyorum</span><i id="mattress-no-icon" class="fa-solid fa-circle-check text-3xl text-emerald-600"></i></div>
-                        <p class="text-base font-bold text-slate-600 mb-2">Sadece mobilya iskeleti gönderilir.</p>
-                        <span class="inline-block bg-slate-200 text-slate-900 font-black text-lg px-3 py-1 rounded-xl w-fit">+0 TL (Fark Yok)</span>
-                    </button>
-                    <button id="mattress-yes-btn" type="button" class="text-left p-5 rounded-2xl border-2 border-slate-300 bg-white/80 hover:bg-white shadow-sm transition btn-press cursor-pointer flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2"><span class="font-black text-xl text-slate-900">Ortopedik Yatak Eklensin</span><i id="mattress-yes-icon" class="fa-regular fa-circle text-3xl text-slate-400"></i></div>
-                        <p class="text-base font-bold text-slate-600 mb-2">Tam uyumlu ortopedik yatak seçin.</p>
-                        <span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 font-black text-lg px-3 py-1 rounded-xl w-fit">Seçiniz</span>
-                    </button>
+        </div>
+        <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+    </section>
+
+    <!-- ADIM 4: FERAH & MODERN ÜRÜN DETAY SAYFASI -->
+    <section id="product-detail-section" class="hidden max-w-6xl mx-auto px-4 pt-6 pb-14">
+        <button id="back-to-models-btn" type="button" class="mb-4 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i><span>Modellere Dön</span>
+        </button>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <!-- SOL KOLON: GÖRSEL GALERİSİ -->
+            <div class="lg:col-span-6 space-y-3">
+                <div class="relative bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
+                    <div id="color-carousel" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"></div>
+                    <button id="carousel-prev-btn" type="button" class="absolute left-2.5 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-slate-900 w-9 h-9 rounded-full shadow border border-slate-200 flex items-center justify-center text-sm cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button id="carousel-next-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-slate-900 w-9 h-9 rounded-full shadow border border-slate-200 flex items-center justify-center text-sm cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
                 </div>
-                <div id="mattress-picker-details" class="hidden mt-5 bg-white border-2 border-slate-900 rounded-2xl p-4 space-y-4">
-                    <div><label class="block text-base font-black text-slate-900 mb-1.5">Yatak Modeli Seçin:</label><select id="detail-mattress-select" class="w-full bg-slate-50 border-2 border-slate-400 text-slate-900 text-lg font-extrabold rounded-xl p-3 pr-10"></select></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-lg font-black text-slate-900">Kaç Adet Yatak Olsun?</span>
-                        <div class="flex items-center gap-3">
-                            <button type="button" id="mat-qty-minus" class="w-11 h-11 rounded-xl bg-slate-200 font-black text-2xl cursor-pointer">-</button>
-                            <span id="mat-qty-val" class="text-2xl font-black px-2">1</span>
-                            <button type="button" id="mat-qty-plus" class="w-11 h-11 rounded-xl bg-slate-900 text-white font-black text-2xl cursor-pointer">+</button>
+                <p class="text-xs text-slate-400 text-center"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Fotoğrafları sağa-sola kaydırabilir veya üzerine tıklayarak büyütebilirsiniz.</p>
+            </div>
+
+            <!-- SAĞ KOLON: TEMİZ SEÇENEKLER & SİPARİŞ -->
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-5">
+                    <!-- Başlık -->
+                    <div class="border-b border-slate-100 pb-4">
+                        <span class="inline-block bg-emerald-50 text-emerald-700 font-bold text-[11px] px-2.5 py-0.5 rounded-md mb-1.5">ÜCRETSİZ KURULUM & KAPIDA ÖDEME</span>
+                        <h1 id="detail-product-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Ürün Adı</h1>
+                        <p id="detail-delivery" class="text-xs sm:text-sm text-slate-500 mt-1">Adresinizde ücretsiz kurulum & kapıda ödeme.</p>
+                    </div>
+
+                    <!-- 1. Malzeme Kalitesi -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Malzeme Kalitesi Seçin</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button id="quality-1-btn" type="button" class="text-left p-3.5 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="q1-title" class="font-bold text-sm text-slate-900">Standart Kalite</span>
+                                    <i id="q1-icon" class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                                </div>
+                                <p id="q1-desc" class="text-xs text-slate-500 line-clamp-2 mb-2"></p>
+                                <span id="q1-price-badge" class="font-extrabold text-sm text-slate-900">0 TL</span>
+                            </button>
+
+                            <button id="quality-2-btn" type="button" class="text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="q2-title" class="font-bold text-sm text-slate-900">Premium Kalite</span>
+                                    <i id="q2-icon" class="fa-regular fa-circle text-slate-300 text-base"></i>
+                                </div>
+                                <p id="q2-desc" class="text-xs text-slate-500 line-clamp-2 mb-2"></p>
+                                <span id="q2-price-badge" class="font-extrabold text-sm text-slate-900">0 TL</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Yatak Seçimi -->
+                    <div id="mattress-option-section">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Ortopedik Yatak İster misiniz?</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="mattress-no-btn" type="button" class="text-left p-3 rounded-xl border-2 border-slate-900 bg-slate-50/70 transition cursor-pointer">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs sm:text-sm text-slate-900">Yatak İstemiyorum</span>
+                                    <i id="mattress-no-icon" class="fa-solid fa-circle-check text-emerald-600"></i>
+                                </div>
+                                <span class="block text-xs text-slate-500 mt-1">+0 TL (Sadece İskelet)</span>
+                            </button>
+
+                            <button id="mattress-yes-btn" type="button" class="text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs sm:text-sm text-slate-900">Yatak Eklensin</span>
+                                    <i id="mattress-yes-icon" class="fa-regular fa-circle text-slate-300"></i>
+                                </div>
+                                <span class="block text-xs text-emerald-700 font-semibold mt-1">Model & Adet Seçin</span>
+                            </button>
+                        </div>
+
+                        <div id="mattress-picker-details" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Yatak Modeli</label>
+                                <select id="detail-mattress-select" class="w-full bg-white border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold rounded-lg p-2.5 pr-8"></select>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-xs font-bold text-slate-700">Yatak Adedi:</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="mat-qty-minus" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-sm cursor-pointer">-</button>
+                                    <span id="mat-qty-val" class="text-sm font-extrabold px-2">1</span>
+                                    <button type="button" id="mat-qty-plus" class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 flex items-start gap-3.5">
-                    <div class="bg-amber-100 text-amber-900 w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-weight-hanging"></i></div>
-                    <div><span class="block text-xs font-black uppercase text-slate-500">Sağlamlık & Kapasite</span><span class="text-base font-extrabold text-slate-900 block mt-0.5">150 kg taşıma kapasitesi. Sallanma ve gıcırdama yapmaz.</span></div>
+
+                <!-- 3. Fiyat Özeti ve Sipariş Butonları -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <span id="sticky-bar-summary" class="block text-xs text-slate-500">İstanbul / Kadıköy</span>
+                            <span class="text-xs font-bold text-slate-700">Teslimat & Kurulum Dahil Net Fiyat:</span>
+                        </div>
+                        <div id="sticky-total-price" class="text-2xl sm:text-3xl font-extrabold text-red-600 tracking-tight">0 TL</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button id="detail-add-cart-btn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-cart-plus"></i><span>Sepete Ekle</span>
+                        </button>
+                        <button id="detail-whatsapp-btn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-lg"></i><span>WhatsApp Sipariş</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex items-start gap-3.5">
-                    <div class="bg-emerald-600 text-white w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-truck-ramp-box"></i></div>
-                    <div><span class="block text-xs font-black uppercase text-emerald-800">Teslimat & Kurulum</span><span id="detail-delivery" class="text-base font-extrabold text-slate-900 block mt-0.5">Adresinizde ücretsiz kurulum & kapıda ödeme.</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INSTAGRAM VİDEOLARI -->
+    <section id="videos-section" class="hidden max-w-7xl mx-auto px-4 pt-4 pb-8">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-pink-600">CANLI ÜRÜN VİDEOLARI</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Instagram Videolarımız</h2>
+                </div>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="scrollSlider('videos-track', -260)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">‹</button>
+                    <button type="button" onclick="scrollSlider('videos-track', 260)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">›</button>
                 </div>
             </div>
+            <div id="videos-track" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1"></div>
         </div>
     </section>
 
-    <section id="videos-section" class="hidden max-w-5xl mx-auto px-4 pt-6 pb-8">
-        <div class="bg-white border-4 border-slate-900 rounded-3xl p-5 sm:p-7 shadow-lg">
+    <!-- MÜŞTERİ YORUMLARI -->
+    <section id="reviews-section" class="hidden max-w-7xl mx-auto px-4 pt-2 pb-10">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
             <div class="flex items-center justify-between mb-4">
-                <div><span class="inline-block bg-pink-100 text-pink-900 font-black text-xs px-3 py-1 rounded-full mb-1">CANLI ÜRÜN VİDEOLARI</span><h2 class="text-2xl sm:text-3xl font-black text-slate-900">Instagram Videolarımız</h2></div>
-                <div class="flex gap-2"><button type="button" onclick="scrollSlider('videos-track', -300)" class="w-11 h-11 rounded-full bg-slate-900 text-white font-black text-xl cursor-pointer">‹</button><button type="button" onclick="scrollSlider('videos-track', 300)" class="w-11 h-11 rounded-full bg-slate-900 text-white font-black text-xl cursor-pointer">›</button></div>
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">GERÇEK MÜŞTERİ DENEYİMLERİ</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Müşterilerimiz Ne Diyor?</h2>
+                </div>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="scrollSlider('reviews-track', -280)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">‹</button>
+                    <button type="button" onclick="scrollSlider('reviews-track', 280)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">›</button>
+                </div>
             </div>
-            <div id="videos-track" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"></div>
+            <div id="reviews-track" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1"></div>
         </div>
     </section>
 
-    <section id="reviews-section" class="hidden max-w-5xl mx-auto px-4 pt-2 pb-12">
-        <div class="bg-white border-4 border-slate-900 rounded-3xl p-5 sm:p-7 shadow-lg">
-            <div class="flex items-center justify-between mb-4">
-                <div><span class="inline-block bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full mb-1">GERÇEK MÜŞTERİ DENEYİMLERİ</span><h2 class="text-2xl sm:text-3xl font-black text-slate-900">Müşterilerimiz Ne Diyor?</h2></div>
-                <div class="flex gap-2"><button type="button" onclick="scrollSlider('reviews-track', -320)" class="w-11 h-11 rounded-full bg-slate-900 text-white font-black text-xl cursor-pointer">‹</button><button type="button" onclick="scrollSlider('reviews-track', 320)" class="w-11 h-11 rounded-full bg-slate-900 text-white font-black text-xl cursor-pointer">›</button></div>
-            </div>
-            <div id="reviews-track" class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"></div>
-        </div>
-    </section>
-
-    <div id="sticky-order-bar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-4 border-slate-900 shadow-[0_-8px_25px_rgba(0,0,0,0.18)] px-4 py-3">
-        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="w-full sm:w-auto flex items-center justify-between sm:block">
-                <div><span id="sticky-bar-summary" class="block text-xs sm:text-sm font-extrabold text-slate-700">İstanbul / Kadıköy</span><span class="text-xs font-black text-slate-900 uppercase">Toplam Net Fiyat:</span></div>
-                <div id="sticky-total-price" class="text-2xl sm:text-3xl font-black text-red-700 tracking-tight">0 TL</div>
-            </div>
-            <div class="w-full sm:w-auto flex gap-2">
-                <button id="detail-add-cart-btn" type="button" class="flex-1 sm:flex-initial bg-slate-900 hover:bg-slate-800 text-white font-black text-base sm:text-lg py-3.5 px-5 rounded-2xl shadow transition btn-press cursor-pointer"><i class="fa-solid fa-cart-plus mr-1"></i> Sepete Ekle</button>
-                <button id="detail-whatsapp-btn" type="button" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-800 flex items-center justify-center gap-2 transition btn-press cursor-pointer"><i class="fa-brands fa-whatsapp text-2xl"></i><span>WhatsApp Sipariş</span></button>
-            </div>
-        </div>
-    </div>
-
-    <div id="cart-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/75"></div>
-    <aside id="cart-drawer" class="fixed top-0 right-0 translate-x-full w-full max-w-md h-full bg-white z-50 border-l-4 border-slate-900 flex flex-col transition-transform duration-200">
-        <div class="p-5 bg-slate-900 text-white flex items-center justify-between"><h3 class="text-2xl font-black">Sipariş Sepetiniz</h3><button id="close-cart-btn" type="button" class="w-10 h-10 rounded-full bg-slate-800 font-black text-xl cursor-pointer">✕</button></div>
+    <!-- SEPET ÇEKMECESİ -->
+    <div id="cart-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 translate-x-full w-full max-w-md h-full bg-white z-50 shadow-2xl flex flex-col transition-transform duration-200">
+        <div class="p-4 bg-slate-900 text-white flex items-center justify-between"><h3 class="text-lg font-bold">Sipariş Sepetiniz</h3><button id="close-cart-btn" type="button" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-sm cursor-pointer">✕</button></div>
         <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-        <div id="cart-summary-footer" class="hidden p-5 bg-slate-50 border-t-4 border-slate-900 space-y-2">
-            <div class="flex justify-between font-bold text-slate-700"><span>Ürünler Toplamı:</span><span id="summary-products">0 TL</span></div>
-            <div class="flex justify-between font-bold text-slate-700"><span>Yataklar Toplamı:</span><span id="summary-mattresses">0 TL</span></div>
-            <div id="summary-discount-row" class="hidden flex justify-between font-black text-emerald-700"><span>Sepet İndirimi:</span><span id="summary-discount">-0 TL</span></div>
-            <div class="flex justify-between text-2xl font-black text-red-700 pt-2 border-t-2 border-slate-300"><span>Ödenecek Tutar:</span><span id="summary-final">0 TL</span></div>
-            <button id="whatsapp-cart-order-btn" type="button" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-emerald-800 flex items-center justify-center gap-2 cursor-pointer"><i class="fa-brands fa-whatsapp text-2xl"></i><span>WhatsApp'tan Sipariş Ver</span></button>
+        <div id="cart-summary-footer" class="hidden p-4 bg-slate-50 border-t border-slate-200 space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600"><span>Ürünler Toplamı:</span><span id="summary-products" class="font-semibold">0 TL</span></div>
+            <div class="flex justify-between text-slate-600"><span>Yataklar Toplamı:</span><span id="summary-mattresses" class="font-semibold">0 TL</span></div>
+            <div id="summary-discount-row" class="hidden flex justify-between font-bold text-emerald-700"><span>Sepet İndirimi:</span><span id="summary-discount">-0 TL</span></div>
+            <div class="flex justify-between text-lg font-extrabold text-red-600 pt-2 border-t border-slate-200"><span>Ödenecek Tutar:</span><span id="summary-final">0 TL</span></div>
+            <button id="whatsapp-cart-order-btn" type="button" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3.5 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer"><i class="fa-brands fa-whatsapp text-lg"></i><span>WhatsApp'tan Sipariş Ver</span></button>
         </div>
     </aside>
 
-    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
-        <button id="lightbox-close" type="button" class="absolute top-4 right-5 text-white text-4xl font-black cursor-pointer">✕</button>
-        <button id="lightbox-prev" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 text-white w-12 h-12 rounded-full text-3xl font-black cursor-pointer">‹</button>
-        <img id="lightbox-img" src="" alt="Büyük Görsel" class="max-w-[92vw] max-h-[86vh] object-contain rounded-2xl">
-        <button id="lightbox-next" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 text-white w-12 h-12 rounded-full text-3xl font-black cursor-pointer">›</button>
+    <!-- LIGHTBOX -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+        <button id="lightbox-close" type="button" class="absolute top-4 right-5 text-white text-3xl font-bold cursor-pointer">✕</button>
+        <button id="lightbox-prev" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 text-white w-10 h-10 rounded-full text-2xl font-bold cursor-pointer">‹</button>
+        <img id="lightbox-img" src="" alt="Büyük Görsel" class="max-w-[92vw] max-h-[86vh] object-contain rounded-xl">
+        <button id="lightbox-next" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 text-white w-10 h-10 rounded-full text-2xl font-bold cursor-pointer">›</button>
     </div>
 
-    <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2"></div>
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2"></div>
     <script src="js/config.js"></script><script src="js/locations.js"></script><script src="js/database.js"></script><script src="js/gallery.js"></script><script src="js/pricing.js"></script><script src="js/cart.js"></script><script src="js/app.js"></script>
 </body>
 </html>
