@@ -58,3 +58,4 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: #1E242B; 
     .sidebar.open { left: 0; } .mobile-menu-btn { display: inline-block; }
     .grid-2, .grid-4 { grid-template-columns: 1fr; } .media-toolbar { flex-direction: column; }
 }
+#media-picker-modal { z-index: 250 !important; }

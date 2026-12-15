@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
@@ -76,42 +76,37 @@
                     <div class="form-group"><label>Ürün Adı *</label><input type="text" id="edit-prod-name" class="form-control" required placeholder="Örn: Mona Yavrulu Ranza"></div>
                     <div class="form-group"><label>Kategori *</label><select id="edit-prod-category" class="form-control" required></select></div>
                 </div>
-                <div class="grid-2">
+                                <div class="grid-2">
                     <div class="form-group"><label>Sıra Numarası</label><input type="number" id="edit-prod-sort" class="form-control" value="1"></div>
-                    <div class="form-group"><label>Durum</label><select id="edit-prod-active" class="form-control"><option value="true">Aktif</option><option value="false">Gizli</option></select></div>
+                    <div class="form-group"><label>İndirim Grubu (Sepet İndirimi)</label><select id="edit-prod-discount-tier" class="form-control"><option value="tam">Tam İndirim Uygula</option><option value="dusuk">Düşük İndirim Uygula</option><option value="yok">İndirim Yok (0 TL)</option></select></div>
                 </div>
+                <div class="form-group"><label>Durum</label><select id="edit-prod-active" class="form-control"><option value="true">Aktif (Sitede Görünsün)</option><option value="false">Gizli</option></select></div>
                 <div class="card-box">
                     <div style="display:flex; justify-content:space-between; align-items:center;"><h4>Ürün Fotoğrafları</h4><button type="button" class="btn btn-secondary btn-sm" onclick="openMediaPicker('product')">Galeriden Seç</button></div>
                     <div id="edit-prod-images-list" class="selected-images-strip"></div>
                 </div>
-                <div class="grid-2">
-                    <div class="card-box"><h4>1. Kalite Seçeneği</h4><div class="form-group"><label>Kalite Adı</label><input type="text" id="edit-q1-name" class="form-control" value="Standart Kalite" required></div><div class="form-group"><label>Açıklama</label><input type="text" id="edit-q1-desc" class="form-control" value="1. sınıf melamin kaplı yonga levha"></div></div>
-                    <div class="card-box"><h4>2. Kalite Seçeneği</h4><div class="form-group"><label>Kalite Adı</label><input type="text" id="edit-q2-name" class="form-control" value="Premium Kalite" required></div><div class="form-group"><label>Açıklama</label><input type="text" id="edit-q2-desc" class="form-control" value="Çelik destekli güçlendirilmiş gövde"></div></div>
-                </div>
                 <div class="card-box">
-                    <h4>4 Bölge Satış Fiyatları (TL)</h4>
-                    <table class="admin-table">
-                        <thead><tr><th>Bölge</th><th>1. Kalite (TL)</th><th>2. Kalite (TL)</th></tr></thead>
+                    <h4>Malzeme Kalitesi ve 4 Bölge Fiyatları (TL)</h4>
+                    <table class="admin-table" style="margin-top:8px;">
+                        <thead><tr><th>Kalite Adı & Açıklaması</th><th>İstanbul</th><th>Yakın Bölge</th><th>Şehir Dışı</th><th>Uzak Bölge</th></tr></thead>
                         <tbody>
-                            <tr><td><strong>İstanbul</strong></td><td><input type="number" id="price-q1-istanbul" class="form-control" value="0" required></td><td><input type="number" id="price-q2-istanbul" class="form-control" value="0" required></td></tr>
-                            <tr><td><strong>Yakın Bölge</strong></td><td><input type="number" id="price-q1-yakin" class="form-control" value="0" required></td><td><input type="number" id="price-q2-yakin" class="form-control" value="0" required></td></tr>
-                            <tr><td><strong>Şehir Dışı</strong></td><td><input type="number" id="price-q1-sehir_disi" class="form-control" value="0" required></td><td><input type="number" id="price-q2-sehir_disi" class="form-control" value="0" required></td></tr>
-                            <tr><td><strong>Uzak Bölge</strong></td><td><input type="number" id="price-q1-uzak" class="form-control" value="0" required></td><td><input type="number" id="price-q2-uzak" class="form-control" value="0" required></td></tr>
+                            <tr>
+                                <td><input type="text" id="edit-q1-name" class="form-control" value="Standart Kalite" style="margin-bottom:4px; font-weight:700;" required><input type="text" id="edit-q1-desc" class="form-control" placeholder="Açıklama yazın..."></td>
+                                <td><input type="number" id="price-q1-istanbul" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q1-yakin" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q1-sehir_disi" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q1-uzak" class="form-control" value="0" required></td>
+                            </tr>
+                            <tr>
+                                <td><input type="text" id="edit-q2-name" class="form-control" value="Premium Kalite" style="margin-bottom:4px; font-weight:700;" required><input type="text" id="edit-q2-desc" class="form-control" placeholder="Açıklama yazın..."></td>
+                                <td><input type="number" id="price-q2-istanbul" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q2-yakin" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q2-sehir_disi" class="form-control" value="0" required></td>
+                                <td><input type="number" id="price-q2-uzak" class="form-control" value="0" required></td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
-                <details class="card-box">
-                    <summary style="cursor:pointer; font-weight:700;">İsteğe Bağlı: Gizli Sepet İndirimleri</summary>
-                    <table class="admin-table" style="margin-top:10px;">
-                        <thead><tr><th>Bölge</th><th>1. Kalite (Altı)</th><th>1. Kalite (Üstü)</th><th>2. Kalite (Altı)</th><th>2. Kalite (Üstü)</th></tr></thead>
-                        <tbody>
-                            <tr><td>İstanbul</td><td><input type="number" id="disc-q1-below-istanbul" class="form-control" value="0"></td><td><input type="number" id="disc-q1-above-istanbul" class="form-control" value="0"></td><td><input type="number" id="disc-q2-below-istanbul" class="form-control" value="0"></td><td><input type="number" id="disc-q2-above-istanbul" class="form-control" value="0"></td></tr>
-                            <tr><td>Yakın Bölge</td><td><input type="number" id="disc-q1-below-yakin" class="form-control" value="0"></td><td><input type="number" id="disc-q1-above-yakin" class="form-control" value="0"></td><td><input type="number" id="disc-q2-below-yakin" class="form-control" value="0"></td><td><input type="number" id="disc-q2-above-yakin" class="form-control" value="0"></td></tr>
-                            <tr><td>Şehir Dışı</td><td><input type="number" id="disc-q1-below-sehir_disi" class="form-control" value="0"></td><td><input type="number" id="disc-q1-above-sehir_disi" class="form-control" value="0"></td><td><input type="number" id="disc-q2-below-sehir_disi" class="form-control" value="0"></td><td><input type="number" id="disc-q2-above-sehir_disi" class="form-control" value="0"></td></tr>
-                            <tr><td>Uzak Bölge</td><td><input type="number" id="disc-q1-below-uzak" class="form-control" value="0"></td><td><input type="number" id="disc-q1-above-uzak" class="form-control" value="0"></td><td><input type="number" id="disc-q2-below-uzak" class="form-control" value="0"></td><td><input type="number" id="disc-q2-above-uzak" class="form-control" value="0"></td></tr>
-                        </tbody>
-                    </table>
-                </details>
                 <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeProductModal()">İptal</button><button type="submit" class="btn btn-primary">Ürünü Kaydet</button></div>
             </form>
         </div>

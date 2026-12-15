@@ -114,6 +114,7 @@ const App = {
                 logoEl.onload = () => { document.getElementById('header-fallback-icon').style.display = 'none'; };
             }
             if (settings.brand_name) document.getElementById('header-brand-name').textContent = settings.brand_name;
+            if (settings.category_heading) document.getElementById('cat-section-heading').textContent = settings.category_heading;
             if (settings.whatsapp_number) {
                 const clean = settings.whatsapp_number.replace(/\D/g, '');
                 document.getElementById('header-phone-link').href = `tel:+${clean}`;

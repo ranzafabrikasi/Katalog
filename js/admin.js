@@ -84,7 +84,7 @@ async function openProductModal(productData = null, isCopy = false) {
         document.getElementById('edit-prod-name').value = isCopy ? productData.name + ' (Kopya)' : productData.name;
         document.getElementById('edit-prod-category').value = productData.category_id || '';
         document.getElementById('edit-prod-sort').value = productData.sort_order || 0;
-        document.getElementById('edit-prod-active').value = String(productData.is_active);
+        document.getElementById('edit-prod-active').value = String(productData.is_active); document.getElementById('edit-prod-discount-tier').value = productData.discount_tier || 'tam';
         document.getElementById('edit-q1-name').value = productData.quality_1_name || 'Standart Kalite';
         document.getElementById('edit-q1-desc').value = productData.quality_1_desc || '';
         document.getElementById('edit-q2-name').value = productData.quality_2_name || 'Premium Kalite';
@@ -124,7 +124,7 @@ document.getElementById('product-editor-form').addEventListener('submit', async 
     const id = document.getElementById('edit-prod-id').value;
     const payload = {
         name: document.getElementById('edit-prod-name').value, category_id: document.getElementById('edit-prod-category').value,
-        sort_order: Number(document.getElementById('edit-prod-sort').value) || 0, is_active: document.getElementById('edit-prod-active').value === 'true',
+        sort_order: Number(document.getElementById('edit-prod-sort').value) || 0, is_active: document.getElementById('edit-prod-active').value === 'true', discount_tier: document.getElementById('edit-prod-discount-tier').value,
         images: currentProductImages, quality_1_name: document.getElementById('edit-q1-name').value, quality_1_desc: document.getElementById('edit-q1-desc').value,
         quality_2_name: document.getElementById('edit-q2-name').value, quality_2_desc: document.getElementById('edit-q2-desc').value
     };
@@ -229,28 +229,71 @@ async function addReview() {
 }
 async function deleteReview(id) { if (!confirm('Silinsin mi?')) return; await adminSupabase.from('customer_reviews').delete().eq('id', id); adminToast('Silindi.'); renderSocialMediaTab(document.getElementById('tab-content-area')); }
 
-// 6. SİTE & WHATSAPP AYARLARI
 async function renderSettingsTab(area) {
-    const [{ data }, { data: secret }] = await Promise.all([
+    const [{ data }, { data: brackets }] = await Promise.all([
         adminSupabase.from('site_settings').select('value').eq('key', 'general').single(),
-        adminSupabase.from('secret_settings').select('value').eq('key', 'discount_config').single()
+        adminSupabase.from('discount_brackets').select('*')
     ]);
-    const s = data?.value || {}, cfg = secret?.value || { threshold: 20000, include_mattresses_in_threshold: true };
+    const s = data?.value || {}, bm = {};
+    (brackets || []).forEach(b => { bm[b.tier + '_' + b.region_code] = b; });
+    const regs = [['istanbul','İstanbul'],['yakin','Yakın Bölge'],['sehir_disi','Şehir Dışı'],['uzak','Uzak Bölge']];
+    const makeRows = (tier) => regs.map(([code, label]) => {
+        const r = bm[tier + '_' + code] || { d_10_20:0, d_20_30:0, d_30_40:0, d_40_50:0, d_50_plus:0 };
+        return `<tr><td><strong>${label}</strong></td>
+            <td><input type="number" id="db-${tier}-${code}-10" value="${r.d_10_20}" class="form-control"></td>
+            <td><input type="number" id="db-${tier}-${code}-20" value="${r.d_20_30}" class="form-control"></td>
+            <td><input type="number" id="db-${tier}-${code}-30" value="${r.d_30_40}" class="form-control"></td>
+            <td><input type="number" id="db-${tier}-${code}-40" value="${r.d_40_50}" class="form-control"></td>
+            <td><input type="number" id="db-${tier}-${code}-50" value="${r.d_50_plus}" class="form-control"></td></tr>`;
+    }).join('');
+
     area.innerHTML = `
         <div class="card-box">
-            <h4>Genel Mağaza & WhatsApp Ayarları</h4>
-            <div class="form-group" style="margin-top:10px;"><label>Marka Adı</label><input type="text" id="set-brand-name" class="form-control" value="${s.brand_name || 'RANZA FABRİKASI'}"></div>
-            <div class="form-group"><label>Logo</label><div style="display:flex; gap:8px;"><input type="text" id="set-logo-url" class="form-control" value="${s.logo_url || ''}"><button type="button" class="btn btn-secondary" onclick="openMediaPicker('logo')">Seç</button></div></div>
-            <div class="form-group"><label>WhatsApp Numarası (Başında 90 ile, Örn: 905551234567)</label><input type="text" id="set-whatsapp" class="form-control" value="${s.whatsapp_number || ''}"></div>
-            <div class="form-group"><label>Sepet İndirim Sınırı (TL)</label><input type="number" id="disc-threshold-input" class="form-control" value="${cfg.threshold}"></div>
-            <div class="form-group"><label>Güven Veren Maddeler (Her satıra bir madde)</label><textarea id="set-badges" class="form-control" rows="7">${(s.trust_badges || []).join('\n')}</textarea></div>
-            <button class="btn btn-primary" onclick="saveSiteSettings()">Tüm Ayarları Kaydet</button>
+            <h4>Genel Mağaza & Başlık Ayarları</h4>
+            <div class="grid-2" style="margin-top:10px;">
+                <div class="form-group"><label>Marka Adı</label><input type="text" id="set-brand-name" class="form-control" value="${s.brand_name || 'RANZA FABRİKASI'}"></div>
+                <div class="form-group"><label>Kategori Ekranı Ana Başlığı</label><input type="text" id="set-cat-heading" class="form-control" value="${s.category_heading || 'Hangi Ürüne Bakıyorsunuz?'}"></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>WhatsApp Numarası (905...)</label><input type="text" id="set-whatsapp" class="form-control" value="${s.whatsapp_number || ''}"></div>
+                <div class="form-group"><label>Logo</label><div style="display:flex; gap:8px;"><input type="text" id="set-logo-url" class="form-control" value="${s.logo_url || ''}"><button type="button" class="btn btn-secondary" onclick="openMediaPicker('logo')">Seç</button></div></div>
+            </div>
+            <div class="form-group"><label>Güven Veren Maddeler (Her satıra bir madde)</label><textarea id="set-badges" class="form-control" rows="4">${(s.trust_badges || []).join('\n')}</textarea></div>
+            <button class="btn btn-primary" onclick="saveSiteSettings()">Genel Ayarları Kaydet</button>
+        </div>
+        <div class="card-box">
+            <h4>5 Kademeli Sepet İndirimleri (TL)</h4>
+            <p style="font-size:12.5px; color:#555; margin:4px 0 10px;"><strong>1. Grup: Tam İndirimli Ürünler</strong> (Sepet toplamına göre düşülecek tutar)</p>
+            <div class="table-responsive"><table class="admin-table"><thead><tr><th>Bölge</th><th>10-20 Bin</th><th>20-30 Bin</th><th>30-40 Bin</th><th>40-50 Bin</th><th>50 Bin+</th></tr></thead><tbody>${makeRows('tam')}</tbody></table></div>
+            <p style="font-size:12.5px; color:#555; margin:14px 0 10px;"><strong>2. Grup: Düşük İndirimli Ürünler</strong> (Sadece düşük indirimli ürünler sepetteyse uygulanır)</p>
+            <div class="table-responsive"><table class="admin-table"><thead><tr><th>Bölge</th><th>10-20 Bin</th><th>20-30 Bin</th><th>30-40 Bin</th><th>40-50 Bin</th><th>50 Bin+</th></tr></thead><tbody>${makeRows('dusuk')}</tbody></table></div>
+            <button class="btn btn-secondary" style="margin-top:12px;" onclick="saveAllDiscountBrackets()">İndirim Tutarlarını Kaydet</button>
         </div>`;
 }
 async function saveSiteSettings() {
-    await adminSupabase.from('site_settings').upsert({ key: 'general', value: { brand_name: document.getElementById('set-brand-name').value.trim(), logo_url: document.getElementById('set-logo-url').value.trim(), whatsapp_number: document.getElementById('set-whatsapp').value.trim(), trust_badges: document.getElementById('set-badges').value.split('\n').map(l => l.trim()).filter(Boolean) } });
-    await adminSupabase.from('secret_settings').upsert({ key: 'discount_config', value: { threshold: Number(document.getElementById('disc-threshold-input').value) || 20000, include_mattresses_in_threshold: true } });
-    adminToast('Tüm ayarlar kaydedildi!');
+    await adminSupabase.from('site_settings').upsert({ key: 'general', value: {
+        brand_name: document.getElementById('set-brand-name').value.trim(),
+        category_heading: document.getElementById('set-cat-heading').value.trim(),
+        logo_url: document.getElementById('set-logo-url').value.trim(),
+        whatsapp_number: document.getElementById('set-whatsapp').value.trim(),
+        trust_badges: document.getElementById('set-badges').value.split('\n').map(l => l.trim()).filter(Boolean)
+    }});
+    adminToast('Genel ayarlar kaydedildi!');
+}
+async function saveAllDiscountBrackets() {
+    const rows = [];
+    ['tam','dusuk'].forEach(tier => ['istanbul','yakin','sehir_disi','uzak'].forEach(code => {
+        rows.push({
+            tier, region_code: code,
+            d_10_20: Number(document.getElementById(`db-${tier}-${code}-10`).value) || 0,
+            d_20_30: Number(document.getElementById(`db-${tier}-${code}-20`).value) || 0,
+            d_30_40: Number(document.getElementById(`db-${tier}-${code}-30`).value) || 0,
+            d_40_50: Number(document.getElementById(`db-${tier}-${code}-40`).value) || 0,
+            d_50_plus: Number(document.getElementById(`db-${tier}-${code}-50`).value) || 0
+        });
+    }));
+    await adminSupabase.from('discount_brackets').upsert(rows, { onConflict: 'tier,region_code' });
+    adminToast('5 kademeli indirim tutarları kaydedildi!');
 }
 
 // GITHUB GALERİ SEÇİCİ
