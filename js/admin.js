@@ -131,13 +131,11 @@ document.getElementById('product-editor-form').addEventListener('submit', async 
     let productId = id;
     if (id) { const { error } = await adminSupabase.from('products').update(payload).eq('id', id); if (error) return adminToast(error.message, 'error'); }
     else { const { data, error } = await adminSupabase.from('products').insert(payload).select().single(); if (error) return adminToast(error.message, 'error'); productId = data.id; }
-    const priceRows = [], discountRows = [];
+    const priceRows = [];
     [1, 2].forEach(qIdx => ['istanbul', 'yakin', 'sehir_disi', 'uzak'].forEach(reg => {
         priceRows.push({ product_id: productId, quality_index: qIdx, region_code: reg, price: Number(document.getElementById(`price-q${qIdx}-${reg}`).value) || 0 });
-        discountRows.push({ product_id: productId, quality_index: qIdx, region_code: reg, discount_below_threshold: Number(document.getElementById(`disc-q${qIdx}-below-${reg}`).value) || 0, discount_above_threshold: Number(document.getElementById(`disc-q${qIdx}-above-${reg}`).value) || 0 });
     }));
     await adminSupabase.from('product_prices').upsert(priceRows, { onConflict: 'product_id,quality_index,region_code' });
-    await adminSupabase.from('product_discounts').upsert(discountRows, { onConflict: 'product_id,quality_index,region_code' });
     adminToast('Ürün ve fiyatlar kaydedildi!'); closeProductModal(); renderProductsTab(document.getElementById('tab-content-area'));
 });
 
