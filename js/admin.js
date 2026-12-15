@@ -76,10 +76,10 @@ async function openProductModal(productData = null, isCopy = false) {
     document.getElementById('edit-prod-id').value = (productData && !isCopy) ? productData.id : '';
     document.getElementById('product-modal-title').textContent = productData ? (isCopy ? 'Ürünü Kopyala' : 'Ürünü Düzenle') : 'Yeni Ürün Ekle';
     ['istanbul', 'yakin', 'sehir_disi', 'uzak'].forEach(r => {
-        document.getElementById(`price-q1-${r}`).value = 0; document.getElementById(`price-q2-${r}`).value = 0;
-        document.getElementById(`disc-q1-below-${r}`).value = 0; document.getElementById(`disc-q1-above-${r}`).value = 0;
-        document.getElementById(`disc-q2-below-${r}`).value = 0; document.getElementById(`disc-q2-above-${r}`).value = 0;
+        const p1 = document.getElementById(`price-q1-${r}`), p2 = document.getElementById(`price-q2-${r}`);
+        if (p1) p1.value = 0; if (p2) p2.value = 0;
     });
+    const dt = document.getElementById('edit-prod-discount-tier'); if (dt) dt.value = 'tam';
     if (productData) {
         document.getElementById('edit-prod-name').value = isCopy ? productData.name + ' (Kopya)' : productData.name;
         document.getElementById('edit-prod-category').value = productData.category_id || '';
