@@ -1,4 +1,4 @@
-﻿const PricingHelper = {
+const PricingHelper = {
     formatTRY(amount) {
         const num = Number(amount) || 0;
         return num.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' TL';
@@ -10,6 +10,19 @@
             if (App.locationRegionMap[key]) return App.locationRegionMap[key];
         }
         return province === 'İstanbul' ? 'istanbul' : 'uzak';
+    },
+
+    getBracketDiscount(tier, eligibleAmount, province, district, brackets) {
+        if (!tier || tier === 'yok' || eligibleAmount < 10000 || !Array.isArray(brackets)) return 0;
+        const regionCode = this.getRegionCode(province, district);
+        const br = brackets.find(b => b.tier === tier && b.region_code === regionCode);
+        if (!br) return 0;
+
+        if (eligibleAmount >= 40000) return Number(br.d_40_50 || 0);
+        if (eligibleAmount >= 30000) return Number(br.d_30_40 || 0);
+        if (eligibleAmount >= 20000) return Number(br.d_20_30 || 0);
+        if (eligibleAmount >= 10000) return Number(br.d_10_20 || 0);
+        return 0;
     },
 
     calculateDetailBreakdown(product, mattresses, detailState, province, district, brackets) {
@@ -31,15 +44,8 @@
         if (subtotal >= 50000) {
             isSpecialOffer = true;
             discount = 0;
-        } else if (tier !== 'yok' && subtotal >= 10000 && Array.isArray(brackets)) {
-            const regionCode = this.getRegionCode(province, district);
-            const br = brackets.find(b => b.tier === tier && b.region_code === regionCode);
-            if (br) {
-                if (subtotal >= 40000) discount = Number(br.d_40_50 || 0);
-                else if (subtotal >= 30000) discount = Number(br.d_30_40 || 0);
-                else if (subtotal >= 20000) discount = Number(br.d_20_30 || 0);
-                else if (subtotal >= 10000) discount = Number(br.d_10_20 || 0);
-            }
+        } else {
+            discount = this.getBracketDiscount(tier, subtotal, province, district, brackets);
         }
 
         return {
@@ -47,6 +53,68 @@
             discount,
             isSpecialOffer,
             finalTotal: Math.max(0, subtotal - discount)
+        };
+    },
+
+    calculateCartBreakdown(cartItems, products, mattresses, province, district, brackets) {
+        let productsSubtotal = 0;
+        let mattressesSubtotal = 0;
+        let tamEligibleTotal = 0;
+        let yariEligibleTotal = 0;
+        const calculatedItems = [];
+
+        (cartItems || []).forEach(item => {
+            const prod = (products || []).find(p => p.id === item.product_id);
+            const qty = Number(item.quantity || 1);
+            const unitProdPrice = prod
+                ? (item.quality_index === 1 ? Number(prod.price_q1 || 0) : Number(prod.price_q2 || 0))
+                : 0;
+            const totalProdPrice = unitProdPrice * qty;
+
+            let totalMatPrice = 0;
+            if (item.mattress_id && Number(item.mattress_qty) > 0) {
+                const mat = (mattresses || []).find(m => m.id === item.mattress_id);
+                if (mat) totalMatPrice = Number(mat.price || 0) * Number(item.mattress_qty);
+            }
+
+            const lineTotal = totalProdPrice + totalMatPrice;
+            productsSubtotal += totalProdPrice;
+            mattressesSubtotal += totalMatPrice;
+
+            const tier = prod ? (prod.discount_tier || 'tam') : 'tam';
+            if (tier === 'tam') tamEligibleTotal += lineTotal;
+            else if (tier === 'yari') yariEligibleTotal += lineTotal;
+
+            calculatedItems.push({
+                cart_item_id: item.cart_item_id,
+                total_product_price: totalProdPrice,
+                total_mattress_price: totalMatPrice,
+                discount_tier: tier
+            });
+        });
+
+        const subtotal = productsSubtotal + mattressesSubtotal;
+        let totalDiscount = 0;
+        let isSpecialOffer = false;
+
+        if (subtotal >= 50000) {
+            isSpecialOffer = true;
+            totalDiscount = 0;
+        } else {
+            // Indirimsiz ('yok') urunler bareme dahil edilmez; indirim uygulanabilen urunler kendi bolge kademesinden indirim alir
+            const tamDisc = this.getBracketDiscount('tam', tamEligibleTotal, province, district, brackets);
+            const yariDisc = this.getBracketDiscount('yari', yariEligibleTotal, province, district, brackets);
+            totalDiscount = tamDisc + yariDisc;
+        }
+
+        return {
+            items: calculatedItems,
+            products_subtotal: productsSubtotal,
+            mattresses_subtotal: mattressesSubtotal,
+            subtotal,
+            total_discount: totalDiscount,
+            is_special_offer: isSpecialOffer,
+            final_total: Math.max(0, subtotal - totalDiscount)
         };
     },
 
