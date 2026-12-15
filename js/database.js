@@ -13,19 +13,23 @@ const DatabaseService = {
         return error ? [] : data;
     },
     async getCatalogForLocation(province, district) {
-        const [rpcRes, prodTiersRes] = await Promise.all([
+        const [rpcRes, prodRowsRes] = await Promise.all([
             supabaseClient.rpc('get_catalog_for_location', { p_province: province, p_district: district }),
-            supabaseClient.from('products').select('id, discount_tier')
+            supabaseClient.from('products').select('*')
         ]);
         const catalog = rpcRes.error ? { products: [], mattresses: [] } : (rpcRes.data || { products: [], mattresses: [] });
-        const tierMap = {};
-        (prodTiersRes.data || []).forEach(p => {
-            tierMap[p.id] = p.discount_tier || 'tam';
+        const rawMap = {};
+        (prodRowsRes.data || []).forEach(p => {
+            rawMap[String(p.id)] = p;
         });
-        catalog.products = (catalog.products || []).map(p => ({
-            ...p,
-            discount_tier: tierMap[p.id] || p.discount_tier || 'tam'
-        }));
+        catalog.products = (catalog.products || []).map(p => {
+            const raw = rawMap[String(p.id)] || {};
+            const tierVal = raw.discount_tier ?? raw.discount_group ?? p.discount_tier ?? 'tam';
+            return {
+                ...p,
+                discount_tier: tierVal
+            };
+        });
         return catalog;
     },
     async calculateCartSummary(province, district, cartItems) {
