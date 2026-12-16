@@ -1,4 +1,3 @@
-
 const App = {
     LOC_STORAGE_KEY: 'rf_selected_location_v1',
     selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [], discountBrackets: [], locationRegionMap: {},
@@ -36,7 +35,6 @@ const App = {
     },
 
     showScreen(name) {
-        // Konum bir kez secildiyse 'location' ekranina geri donusu tamamen engelle
         if (name === 'location' && this.isLocationLocked()) {
             name = 'categories';
         }
@@ -143,6 +141,8 @@ const App = {
         }
         this.selectedLocation = { province, district };
         localStorage.setItem(this.LOC_STORAGE_KEY, JSON.stringify(this.selectedLocation));
+
+        // Musteri ilk kez sehir secip onayladiginda ziyaretci loguna kaydet
         if (showNotif) {
             const regionCode = typeof PricingHelper !== 'undefined'
                 ? PricingHelper.getRegionCode(province, district)
@@ -156,7 +156,6 @@ const App = {
             }]).then(() => {}).catch(() => {});
         }
 
-        // Konum secildikten sonra Degistir butonunu ve secim ekranini kaldir
         document.getElementById('change-location-btn')?.remove();
         document.getElementById('location-picker-section')?.remove();
 
