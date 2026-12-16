@@ -1,8 +1,9 @@
 const App = {
     LOC_STORAGE_KEY: 'rf_selected_location_v1',
+    VISITOR_LOG_ID_KEY: 'rf_visitor_log_id_v1',
     selectedLocation: null, siteSettings: null, categories: [], products: [], mattresses: [], discountBrackets: [], locationRegionMap: {},
     activeCategory: null, activeProduct: null,
-    detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1 },
+    detailState: { qualityIndex: 1, wantsMattress: false, mattressId: '', mattressQty: 1, imageIndex: 0 },
 
     isLocationLocked() {
         return Boolean(this.selectedLocation && this.selectedLocation.province && this.selectedLocation.district);
@@ -15,10 +16,10 @@ const App = {
             this.populateLocationSelectors();
             await this.loadGeneralData();
 
-            // Sadece yonetici testi icin ?reset=1 parametresiyle kilidi sifirla
             const params = new URLSearchParams(window.location.search);
             if (params.get('reset') === '1') {
                 localStorage.removeItem(this.LOC_STORAGE_KEY);
+                localStorage.removeItem(this.VISITOR_LOG_ID_KEY);
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
 
@@ -142,7 +143,6 @@ const App = {
         this.selectedLocation = { province, district };
         localStorage.setItem(this.LOC_STORAGE_KEY, JSON.stringify(this.selectedLocation));
 
-        // Musteri ilk kez sehir secip onayladiginda ziyaretci loguna kaydet
         if (showNotif) {
             const regionCode = typeof PricingHelper !== 'undefined'
                 ? PricingHelper.getRegionCode(province, district)
@@ -153,7 +153,14 @@ const App = {
                 district,
                 region_code: regionCode,
                 device_type: isMobile ? 'Mobil' : 'Bilgisayar'
-            }]).then(() => {}).catch(() => {});
+            }]).select('id').single().then(({ data }) => {
+                if (data && data.id) {
+                    localStorage.setItem(this.VISITOR_LOG_ID_KEY, data.id);
+                    if (typeof CartManager !== 'undefined' && CartManager.items.length > 0) {
+                        CartManager.syncVisitorCart();
+                    }
+                }
+            }).catch(() => {});
         }
 
         document.getElementById('change-location-btn')?.remove();
@@ -252,7 +259,7 @@ const App = {
 
     openProductDetail(prod) {
         this.activeProduct = prod;
-        this.detailState = { qualityIndex: 1, wantsMattress: false, mattressId: this.mattresses[0]?.id || '', mattressQty: 1 };
+        this.detailState = { qualityIndex: 1, wantsMattress: false, mattressId: this.mattresses[0]?.id || '', mattressQty: 1, imageIndex: 0 };
         document.getElementById('detail-product-name').textContent = prod.name;
         document.getElementById('detail-delivery').textContent = `${this.selectedLocation.province} (${this.selectedLocation.district}) adresinize kendi ekibimiz getirir ve ücretsiz kurar.`;
 
@@ -262,13 +269,35 @@ const App = {
             <div class="w-full shrink-0 snap-center flex items-center justify-center bg-white">
                 <div class="relative w-full aspect-[3/4] max-h-[480px] flex items-center justify-center p-2">
                     <img src="${img}" alt="${prod.name}" class="max-h-full max-w-full object-contain cursor-zoom-in" onclick='GalleryManager.openLightbox(${JSON.stringify(images)}, ${idx})'>
-                    <span class="absolute bottom-2.5 right-2.5 bg-slate-900/80 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg">${idx + 1} / ${images.length}</span>
+                    <span class="absolute bottom-2.5 right-2.5 bg-slate-900/80 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg">${idx + 1}. Görsel (${idx + 1} / ${images.length})</span>
                 </div>
             </div>
         `).join('');
         carousel.scrollLeft = 0;
-        document.getElementById('carousel-prev-btn').onclick = () => carousel.scrollBy({ left: -carousel.clientWidth, behavior: 'smooth' });
-        document.getElementById('carousel-next-btn').onclick = () => carousel.scrollBy({ left: carousel.clientWidth, behavior: 'smooth' });
+
+        // Kullanici galeriyi kaydirdiginda veya oklarla degistirdiginde aktif gorsel numarasini kaydet
+        carousel.onscroll = () => {
+            if (carousel.clientWidth > 0) {
+                const idx = Math.round(carousel.scrollLeft / carousel.clientWidth);
+                if (idx >= 0 && idx < images.length && this.detailState.imageIndex !== idx) {
+                    this.detailState.imageIndex = idx;
+                    this.syncDetailUI();
+                }
+            }
+        };
+
+        document.getElementById('carousel-prev-btn').onclick = () => {
+            const nextIdx = Math.max(0, this.detailState.imageIndex - 1);
+            this.detailState.imageIndex = nextIdx;
+            carousel.scrollTo({ left: nextIdx * carousel.clientWidth, behavior: 'smooth' });
+            this.syncDetailUI();
+        };
+        document.getElementById('carousel-next-btn').onclick = () => {
+            const nextIdx = Math.min(images.length - 1, this.detailState.imageIndex + 1);
+            this.detailState.imageIndex = nextIdx;
+            carousel.scrollTo({ left: nextIdx * carousel.clientWidth, behavior: 'smooth' });
+            this.syncDetailUI();
+        };
 
         document.getElementById('q1-title').textContent = prod.quality_1_name;
         document.getElementById('q1-desc').textContent = prod.quality_1_desc || '1. sınıf malzeme kalitesi.';
@@ -294,11 +323,11 @@ const App = {
 
         document.getElementById('detail-add-cart-btn').onclick = () => {
             const mat = this.mattresses.find(m => m.id === this.detailState.mattressId);
-            CartManager.addItem(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty);
+            CartManager.addItem(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty, this.detailState.imageIndex);
         };
         document.getElementById('detail-whatsapp-btn').onclick = () => {
             const mat = this.mattresses.find(m => m.id === this.detailState.mattressId);
-            CartManager.sendSingleProductWhatsAppOrder(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty);
+            CartManager.sendSingleProductWhatsAppOrder(this.activeProduct, this.detailState.qualityIndex, this.detailState.wantsMattress, mat, this.detailState.mattressQty, this.detailState.imageIndex);
         };
         this.syncDetailUI();
         this.showScreen('detail');
@@ -341,9 +370,11 @@ const App = {
             this.selectedLocation.district,
             this.discountBrackets
         );
+        const totalImgs = (this.activeProduct.images && this.activeProduct.images.length) ? this.activeProduct.images.length : 1;
+        const imgNo = (s.imageIndex || 0) + 1;
         const qName = s.qualityIndex === 1 ? this.activeProduct.quality_1_name : this.activeProduct.quality_2_name;
         const mText = s.wantsMattress ? ` • ${s.mattressQty} Yataklı` : ' • Yataksız';
-        document.getElementById('sticky-bar-summary').textContent = `${this.selectedLocation.province} / ${this.selectedLocation.district} • ${qName}${mText}`;
+        document.getElementById('sticky-bar-summary').textContent = `${imgNo}. Görsel (${imgNo}/${totalImgs}) • ${qName}${mText}`;
 
         const priceEl = document.getElementById('sticky-total-price');
         if (breakdown.isSpecialOffer) {
