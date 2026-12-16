@@ -148,19 +148,26 @@ const App = {
                 ? PricingHelper.getRegionCode(province, district)
                 : '';
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const newLogId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : '00000000-0000-4000-8000-' + Date.now().toString().padStart(12, '0');
+
+            localStorage.setItem(this.VISITOR_LOG_ID_KEY, newLogId);
+
+            const initialCart = (typeof CartManager !== 'undefined' && CartManager.items.length > 0)
+                ? CartManager.buildCartSummaryText()
+                : null;
+
             supabaseClient.from('visitor_logs').insert([{
+                id: newLogId,
                 province,
                 district,
                 region_code: regionCode,
-                device_type: isMobile ? 'Mobil' : 'Bilgisayar'
-            }]).select('id').single().then(({ data }) => {
-                if (data && data.id) {
-                    localStorage.setItem(this.VISITOR_LOG_ID_KEY, data.id);
-                    if (typeof CartManager !== 'undefined' && CartManager.items.length > 0) {
-                        CartManager.syncVisitorCart();
-                    }
-                }
-            }).catch(() => {});
+                device_type: isMobile ? 'Mobil' : 'Bilgisayar',
+                cart_summary: initialCart
+            }]).then(({ error }) => {
+                if (error) console.error('Ziyaretci kayit hatasi:', error.message);
+            });
         }
 
         document.getElementById('change-location-btn')?.remove();
