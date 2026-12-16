@@ -349,16 +349,19 @@ async function renderVisitorsTab(area) {
             </div>
             <div class="table-responsive">
                 <table class="admin-table">
-                    <thead><tr><th>Tarih & Saat</th><th>İl</th><th>İlçe</th><th>Bölge</th><th>Cihaz</th></tr></thead>
+                    <thead><tr><th>Tarih & Saat</th><th>İl / İlçe</th><th>Sepete Eklenen Ürünler</th><th>Bölge</th><th>Cihaz</th></tr></thead>
                     <tbody>
                         ${rows.length === 0
                             ? '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:20px;">Henüz şehir seçen ziyaretçi kaydı yok.</td></tr>'
                             : rows.map(r => {
                                 const dt = new Date(r.created_at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                                const cartBadge = r.cart_summary
+                                    ? `<span style="display:inline-block; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:4px 8px; border-radius:6px; font-weight:600; font-size:12px;">${r.cart_summary}</span>`
+                                    : '<span style="color:#94a3b8; font-size:12px;">Henüz eklemedi</span>';
                                 return `<tr>
                                     <td>${dt}</td>
-                                    <td><strong>${r.province}</strong></td>
-                                    <td>${r.district}</td>
+                                    <td><strong>${r.province}</strong> / ${r.district}</td>
+                                    <td>${cartBadge}</td>
                                     <td>${regionLabels[r.region_code] || r.region_code || '-'}</td>
                                     <td>${r.device_type || '-'}</td>
                                 </tr>`;
