@@ -154,7 +154,7 @@ const App = {
 
             localStorage.setItem(this.VISITOR_LOG_ID_KEY, newLogId);
 
-            const initialCart = (typeof CartManager !== 'undefined' && CartManager.items.length > 0)
+            const initialCart = (typeof CartManager !== 'undefined' && CartManager.items.length > 0 && typeof CartManager.buildCartSummaryText === 'function')
                 ? CartManager.buildCartSummaryText()
                 : null;
 
@@ -282,7 +282,6 @@ const App = {
         `).join('');
         carousel.scrollLeft = 0;
 
-        // Kullanici galeriyi kaydirdiginda veya oklarla degistirdiginde aktif gorsel numarasini kaydet
         carousel.onscroll = () => {
             if (carousel.clientWidth > 0) {
                 const idx = Math.round(carousel.scrollLeft / carousel.clientWidth);
