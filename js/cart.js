@@ -23,24 +23,47 @@ const CartManager = {
         this.syncVisitorCart();
     },
 
+    buildCartSummaryText() {
+        if (!this.items || this.items.length === 0) return null;
+        return this.items.map(i => {
+            const gInfo = i.image_number ? ` [${i.image_number}. Görsel]` : '';
+            const mInfo = i.mattress_id ? ` + ${i.mattress_qty} Yatak` : '';
+            return `${i.quantity}x ${i.product_name}${gInfo} (${i.quality_name}${mInfo})`;
+        }).join(' | ');
+    },
+
     syncVisitorCart() {
         try {
-            const logId = localStorage.getItem(App.VISITOR_LOG_ID_KEY || 'rf_visitor_log_id_v1');
-            if (!logId || typeof supabaseClient === 'undefined') return;
-            const summaryText = this.items.length === 0
-                ? null
-                : this.items.map(i => {
-                    const gInfo = i.image_number ? ` [${i.image_number}. Görsel]` : '';
-                    const mInfo = i.mattress_id ? ` + ${i.mattress_qty} Yatak` : '';
-                    return `${i.quantity}x ${i.product_name}${gInfo} (${i.quality_name}${mInfo})`;
-                }).join(' | ');
+            if (typeof supabaseClient === 'undefined' || !App.selectedLocation) return;
+            const key = App.VISITOR_LOG_ID_KEY || 'rf_visitor_log_id_v1';
+            let logId = localStorage.getItem(key);
+            const summaryText = this.buildCartSummaryText();
+
+            if (!logId) {
+                logId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : '00000000-0000-4000-8000-' + Date.now().toString().padStart(12, '0');
+                localStorage.setItem(key, logId);
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                const regionCode = typeof PricingHelper !== 'undefined'
+                    ? PricingHelper.getRegionCode(App.selectedLocation.province, App.selectedLocation.district)
+                    : '';
+                supabaseClient.from('visitor_logs').insert([{
+                    id: logId,
+                    province: App.selectedLocation.province,
+                    district: App.selectedLocation.district,
+                    region_code: regionCode,
+                    device_type: isMobile ? 'Mobil' : 'Bilgisayar',
+                    cart_summary: summaryText
+                }]).then(() => {});
+                return;
+            }
 
             supabaseClient
                 .from('visitor_logs')
                 .update({ cart_summary: summaryText, updated_at: new Date().toISOString() })
                 .eq('id', logId)
-                .then(() => {})
-                .catch(() => {});
+                .then(() => {});
         } catch (e) {}
     },
 
