@@ -143,6 +143,18 @@ const App = {
         }
         this.selectedLocation = { province, district };
         localStorage.setItem(this.LOC_STORAGE_KEY, JSON.stringify(this.selectedLocation));
+        if (showNotif) {
+            const regionCode = typeof PricingHelper !== 'undefined'
+                ? PricingHelper.getRegionCode(province, district)
+                : '';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            supabaseClient.from('visitor_logs').insert([{
+                province,
+                district,
+                region_code: regionCode,
+                device_type: isMobile ? 'Mobil' : 'Bilgisayar'
+            }]).then(() => {}).catch(() => {});
+        }
 
         // Konum secildikten sonra Degistir butonunu ve secim ekranini kaldir
         document.getElementById('change-location-btn')?.remove();
