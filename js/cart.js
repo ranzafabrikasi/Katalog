@@ -20,6 +20,28 @@ const CartManager = {
     save() {
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.items));
         this.updateBadge();
+        this.syncVisitorCart();
+    },
+
+    syncVisitorCart() {
+        try {
+            const logId = localStorage.getItem(App.VISITOR_LOG_ID_KEY || 'rf_visitor_log_id_v1');
+            if (!logId || typeof supabaseClient === 'undefined') return;
+            const summaryText = this.items.length === 0
+                ? null
+                : this.items.map(i => {
+                    const gInfo = i.image_number ? ` [${i.image_number}. Görsel]` : '';
+                    const mInfo = i.mattress_id ? ` + ${i.mattress_qty} Yatak` : '';
+                    return `${i.quantity}x ${i.product_name}${gInfo} (${i.quality_name}${mInfo})`;
+                }).join(' | ');
+
+            supabaseClient
+                .from('visitor_logs')
+                .update({ cart_summary: summaryText, updated_at: new Date().toISOString() })
+                .eq('id', logId)
+                .then(() => {})
+                .catch(() => {});
+        } catch (e) {}
     },
 
     updateBadge() {
@@ -38,12 +60,19 @@ const CartManager = {
         document.getElementById('cart-drawer')?.classList.add('translate-x-full');
     },
 
-    async addItem(product, qualityIndex, wantsMattress, mattress, mattressQty) {
+    async addItem(product, qualityIndex, wantsMattress, mattress, mattressQty, imageIndex = 0) {
         const matId = (wantsMattress && mattress && mattressQty > 0) ? mattress.id : null;
         const mQty = matId ? mattressQty : 0;
+        const images = (product.images && product.images.length) ? product.images : [];
+        const safeIdx = (imageIndex >= 0 && imageIndex < images.length) ? imageIndex : 0;
+        const selectedImg = images[safeIdx] || '';
+        const imageNumber = safeIdx + 1;
+        const totalImages = images.length || 1;
+
         const existing = this.items.find(i =>
             i.product_id === product.id &&
             i.quality_index === qualityIndex &&
+            (i.image_number || 1) === imageNumber &&
             i.mattress_id === matId &&
             (i.mattress_qty / i.quantity) === mQty
         );
@@ -55,7 +84,9 @@ const CartManager = {
                 cart_item_id: 'ci_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                 product_id: product.id,
                 product_name: product.name,
-                product_image: (product.images && product.images[0]) ? product.images[0] : '',
+                product_image: selectedImg,
+                image_number: imageNumber,
+                total_images: totalImages,
                 quality_index: qualityIndex,
                 quality_name: qualityIndex === 1 ? product.quality_1_name : product.quality_2_name,
                 quantity: 1,
@@ -65,7 +96,7 @@ const CartManager = {
             });
         }
         this.save();
-        showToast('Ürün sepete eklendi!');
+        showToast(`${product.name} (${imageNumber}. Görsel) sepete eklendi!`);
         await this.refreshAndRender();
     },
 
@@ -119,12 +150,16 @@ const CartManager = {
 
         this.items.forEach(item => {
             const calc = summary.items.find(c => c.cart_item_id === item.cart_item_id) || {};
+            const imgBadge = item.image_number
+                ? `<span class="inline-block bg-slate-900 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-1">Seçilen: ${item.image_number}. Görsel (${item.image_number}/${item.total_images || 1})</span>`
+                : '';
             const row = document.createElement('div');
             row.className = "flex gap-3 border-2 border-slate-300 rounded-2xl p-3 bg-white";
             row.innerHTML = `
                 <img src="${item.product_image}" class="w-16 h-20 object-contain bg-slate-100 rounded-lg" onerror="this.style.display='none'">
                 <div class="flex-1 text-sm">
                     <div class="font-black text-base text-slate-900">${item.product_name}</div>
+                    ${imgBadge}
                     <div class="font-bold text-slate-600">Kalite: ${item.quality_name}</div>
                     <div class="font-extrabold text-slate-900">Ürün: ${PricingHelper.formatTRY(calc.total_product_price)}</div>
                     ${item.mattress_id ? `<div class="font-bold text-amber-800">Yatak: ${item.mattress_name} (${item.mattress_qty} Adet) — ${PricingHelper.formatTRY(calc.total_mattress_price)}</div>` : ''}
@@ -172,8 +207,15 @@ const CartManager = {
         footer.classList.remove('hidden');
     },
 
-    sendSingleProductWhatsAppOrder(product, qualityIndex, wantsMattress, mattress, mattressQty) {
+    sendSingleProductWhatsAppOrder(product, qualityIndex, wantsMattress, mattress, mattressQty, imageIndex = 0) {
         const loc = App.selectedLocation;
+        const images = (product.images && product.images.length) ? product.images : [];
+        const safeIdx = (imageIndex >= 0 && imageIndex < images.length) ? imageIndex : 0;
+        const imageNumber = safeIdx + 1;
+        const totalImages = images.length || 1;
+        const selectedImgPath = images[safeIdx] || '';
+        const imgFileName = selectedImgPath ? selectedImgPath.split('/').pop() : '';
+
         const singleItem = [{
             cart_item_id: 'single_1',
             product_id: product.id,
@@ -191,7 +233,11 @@ const CartManager = {
             App.discountBrackets
         );
         const qName = qualityIndex === 1 ? product.quality_1_name : product.quality_2_name;
-        let msg = `Merhaba *RANZA FABRİKASI*, aşağıdaki ürün için sipariş talebi oluşturmak istiyorum:\n\n📍 *Teslimat Bölgesi:* ${loc.province} / ${loc.district}\n🛏️ *Ürün:* ${product.name}\n✨ *Malzeme Kalitesi:* ${qName}\n💰 *Ürün Fiyatı:* ${PricingHelper.formatTRY(summary.products_subtotal)}\n`;
+        const imgLine = imgFileName
+            ? `🖼️ *Seçilen Görsel:* ${imageNumber}. Görsel (${imageNumber}/${totalImages}) — (${imgFileName})\n`
+            : `🖼️ *Seçilen Görsel:* ${imageNumber}. Görsel (${imageNumber}/${totalImages})\n`;
+
+        let msg = `Merhaba *RANZA FABRİKASI*, aşağıdaki ürün için sipariş talebi oluşturmak istiyorum:\n\n📍 *Teslimat Bölgesi:* ${loc.province} / ${loc.district}\n🛏️ *Ürün:* ${product.name}\n${imgLine}✨ *Malzeme Kalitesi:* ${qName}\n💰 *Ürün Fiyatı:* ${PricingHelper.formatTRY(summary.products_subtotal)}\n`;
         msg += (wantsMattress && mattress && mattressQty > 0)
             ? `🛌 *Yatak:* ${mattress.name} (${mattressQty} Adet) - ${PricingHelper.formatTRY(summary.mattresses_subtotal)}\n`
             : `🛌 *Yatak:* İstenmiyor\n`;
@@ -211,7 +257,11 @@ const CartManager = {
         let msg = `Merhaba *RANZA FABRİKASI*, sepetimdeki ürünler için sipariş talebi oluşturmak istiyorum:\n\n📍 *Teslimat Konumu:* ${loc.province} / ${loc.district}\n\n*SİPARİŞ DETAYLARI:*\n`;
         this.items.forEach((item, index) => {
             const calc = sum.items.find(c => c.cart_item_id === item.cart_item_id) || {};
-            msg += `${index + 1}. *${item.product_name}* (${item.quantity} Adet)\n   - Kalite: ${item.quality_name} (${PricingHelper.formatTRY(calc.total_product_price)})\n`;
+            const imgNum = item.image_number || 1;
+            const totImg = item.total_images || 1;
+            const fileName = item.product_image ? item.product_image.split('/').pop() : '';
+            const imgText = fileName ? `${imgNum}. Görsel (${imgNum}/${totImg} - ${fileName})` : `${imgNum}. Görsel (${imgNum}/${totImg})`;
+            msg += `${index + 1}. *${item.product_name}* (${item.quantity} Adet)\n   - Seçilen Görsel: *${imgText}*\n   - Kalite: ${item.quality_name} (${PricingHelper.formatTRY(calc.total_product_price)})\n`;
             if (item.mattress_id) msg += `   - Yatak: ${item.mattress_name} (${item.mattress_qty} Adet - ${PricingHelper.formatTRY(calc.total_mattress_price)})\n`;
         });
         if (sum.is_special_offer) {
