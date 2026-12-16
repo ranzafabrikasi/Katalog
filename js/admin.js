@@ -42,6 +42,7 @@ async function loadTab(tab, titleText) {
     if (tab === 'locations') return renderLocationsTab(area);
     if (tab === 'media-social') return renderSocialMediaTab(area);
     if (tab === 'settings') return renderSettingsTab(area);
+    if (tab === 'visitors') return renderVisitorsTab(area);
 }
 
 // 1. ÜRÜNLER & FİYATLAR
@@ -227,6 +228,7 @@ async function addReview() {
 }
 async function deleteReview(id) { if (!confirm('Silinsin mi?')) return; await adminSupabase.from('customer_reviews').delete().eq('id', id); adminToast('Silindi.'); renderSocialMediaTab(document.getElementById('tab-content-area')); }
 
+// 6. SİTE & WHATSAPP AYARLARI
 async function renderSettingsTab(area) {
     const [{ data }, { data: brackets }] = await Promise.all([
         adminSupabase.from('site_settings').select('value').eq('key', 'general').single(),
@@ -278,25 +280,101 @@ async function saveSiteSettings() {
     }});
     adminToast('Genel ayarlar kaydedildi!');
 }
-async function saveAllDiscountBrackets() {
-    const rows = [];
-    ['tam','dusuk'].forEach(tier => ['istanbul','yakin','sehir_disi','uzak'].forEach(code => {
-        rows.push({
-            tier,
-            region_code: code,
-            d_10_20: Number(document.getElementById(`db-${tier}-${code}-10`)?.value) || 0,
-            d_20_30: Number(document.getElementById(`db-${tier}-${code}-20`)?.value) || 0,
-            d_30_40: Number(document.getElementById(`db-${tier}-${code}-30`)?.value) || 0,
-            d_40_50: Number(document.getElementById(`db-${tier}-${code}-40`)?.value) || 0,
-            d_50_plus: Number(document.getElementById(`db-${tier}-${code}-50`)?.value) || 0
-        });
-    }));
-    const { error } = await adminSupabase.from('discount_brackets').upsert(rows, { onConflict: 'tier,region_code' });
+
+// 7. ZİYARETÇİ TAKİBİ (İL & İLÇE GİRİŞLERİ)
+async function renderVisitorsTab(area) {
+    const { data: logs, error } = await adminSupabase
+        .from('visitor_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+
     if (error) {
-        adminToast('Kayıt hatası: ' + error.message, 'error');
+        area.innerHTML = `<div class="card-box"><h4>Ziyaretçi Tablosu Bulunamadı</h4><p style="color:#b91c1c; margin-top:8px;">Önce Supabase SQL Editor üzerinden <strong>visitor_logs</strong> tablosunu oluşturmalısınız. (${error.message})</p></div>`;
         return;
     }
-    adminToast('5 kademeli indirim tutarları başarıyla kaydedildi!');
+
+    const rows = logs || [];
+    const todayStr = new Date().toLocaleDateString('tr-TR');
+    let todayCount = 0;
+    let mobileCount = 0;
+    const cityCounts = {};
+
+    rows.forEach(r => {
+        const dStr = new Date(r.created_at).toLocaleDateString('tr-TR');
+        if (dStr === todayStr) todayCount++;
+        if (r.device_type === 'Mobil') mobileCount++;
+        cityCounts[r.province] = (cityCounts[r.province] || 0) + 1;
+    });
+
+    const sortedCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
+    const topCity = sortedCities.length > 0 ? `${sortedCities[0][0]} (${sortedCities[0][1]})` : '-';
+    const regionLabels = { istanbul: 'İstanbul', yakin: 'Yakın Bölge', sehir_disi: 'Şehir Dışı', uzak: 'Uzak Bölge' };
+
+    area.innerHTML = `
+        <div class="grid-4" style="margin-bottom:16px;">
+            <div class="card-box" style="margin-bottom:0; text-align:center;">
+                <div style="font-size:12px; color:#64748b; font-weight:600;">TOPLAM GİRİŞ (SON 500)</div>
+                <div style="font-size:26px; font-weight:800; color:#0f172a; margin-top:4px;">${rows.length}</div>
+            </div>
+            <div class="card-box" style="margin-bottom:0; text-align:center;">
+                <div style="font-size:12px; color:#64748b; font-weight:600;">BUGÜNKÜ GİRİŞ</div>
+                <div style="font-size:26px; font-weight:800; color:#059669; margin-top:4px;">${todayCount}</div>
+            </div>
+            <div class="card-box" style="margin-bottom:0; text-align:center;">
+                <div style="font-size:12px; color:#64748b; font-weight:600;">EN ÇOK BAKILAN İL</div>
+                <div style="font-size:20px; font-weight:800; color:#1d4ed8; margin-top:6px;">${topCity}</div>
+            </div>
+            <div class="card-box" style="margin-bottom:0; text-align:center;">
+                <div style="font-size:12px; color:#64748b; font-weight:600;">MOBİL / BİLGİSAYAR</div>
+                <div style="font-size:20px; font-weight:800; color:#0f172a; margin-top:6px;">${mobileCount} / ${rows.length - mobileCount}</div>
+            </div>
+        </div>
+
+        ${sortedCities.length > 0 ? `
+        <div class="card-box">
+            <h4>İl Bazında Ziyaretçi Dağılımı</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                ${sortedCities.map(([city, cnt]) => `<span style="background:#f1f5f9; border:1px solid #cbd5e1; padding:5px 11px; border-radius:8px; font-size:13px; font-weight:600;">${city}: <strong style="color:#0f172a;">${cnt}</strong></span>`).join('')}
+            </div>
+        </div>` : ''}
+
+        <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <h4>Son Şehir Seçen Ziyaretçiler</h4>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="renderVisitorsTab(document.getElementById('tab-content-area'))">Yenile</button>
+                    ${rows.length > 0 ? `<button type="button" class="btn btn-danger btn-sm" onclick="clearAllVisitorLogs()">Kayıtları Temizle</button>` : ''}
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead><tr><th>Tarih & Saat</th><th>İl</th><th>İlçe</th><th>Bölge</th><th>Cihaz</th></tr></thead>
+                    <tbody>
+                        ${rows.length === 0
+                            ? '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:20px;">Henüz şehir seçen ziyaretçi kaydı yok.</td></tr>'
+                            : rows.map(r => {
+                                const dt = new Date(r.created_at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                                return `<tr>
+                                    <td>${dt}</td>
+                                    <td><strong>${r.province}</strong></td>
+                                    <td>${r.district}</td>
+                                    <td>${regionLabels[r.region_code] || r.region_code || '-'}</td>
+                                    <td>${r.device_type || '-'}</td>
+                                </tr>`;
+                            }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+}
+
+async function clearAllVisitorLogs() {
+    if (!confirm('Tüm ziyaretçi giriş kayıtlarını silmek istediğinize emin misiniz?')) return;
+    const { error } = await adminSupabase.from('visitor_logs').delete().not('id', 'is', null);
+    if (error) return adminToast('Silme hatası: ' + error.message, 'error');
+    adminToast('Ziyaretçi kayıtları temizlendi.');
+    renderVisitorsTab(document.getElementById('tab-content-area'));
 }
 
 // GITHUB GALERİ SEÇİCİ
